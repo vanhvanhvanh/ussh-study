@@ -414,13 +414,18 @@ function trk(){const c=h('div',{class:'card',id:'trk'}),pad=i=>String(i+1).padSt
  c.append(sh(I('disc'),'Complete tracklist','Mục lục',pad(n-1)+' tracks'),h('div',{class:'dh'},h('div',{},h('div',{class:'eyebrow w'},'Original album'),h('b',{},'Main disc · Ôn tập')),h('span',{class:'rng'},'[001-'+pad(n-1)+']')),h('div',{class:'db scr'},w));
  if(Q.length){const w2=h('div',{class:'chips'});Q.forEach((q,i)=>w2.append(h('button',{class:'chip'+(T.q[i]==null?'':T.q[i]===q.a?' k':' w'),onclick:()=>{if(VIEW!==ME)return;TAB='quiz';QF='all';QLV='all';QM='all';setQL();QI=i;rc()}},pad(i))));c.append(h('div',{class:'dh b'},h('div',{},h('div',{class:'eyebrow w'},'Additional album'),h('b',{},'Bonus disc · Đề thi thử')),h('span',{class:'rng'},'[001-'+pad(Q.length-1)+']')),h('div',{class:'db'},w2))}
  return c.append(h('p',{class:'mut',style:'text-align:center'},'Bước hiện tại: '+pad(SEC))),c}
-function mk(e,t,hs){const r=[];hs.forEach(x=>{if(!x||!x.t)return;let i=t.indexOf(x.t);while(i>=0){r.push([i,i+x.t.length,x]);i=t.indexOf(x.t,i+x.t.length)}});r.sort((a,b)=>a[0]-b[0]);let p=0;r.forEach(([a,b,x])=>{if(a<p)return;e.append(t.slice(p,a),h('mark',{class:'hc'+(x.c||0),'data-hid':String(x.id),title:'Bấm để đổi màu hoặc xóa'},t.slice(a,b)));p=b});e.append(t.slice(p))}
-function blk(b,s){const[k,t,i,al]=b,e=h('div',{class:k==='h'?'hd h'+Math.min(i,3):(k==='l'?'li':'p')+' i'+Math.min(i,3),'data-b':1});if(al)e.style.textAlign=al==='c'?'center':'right';mk(e,t,T.hl.filter(x=>x.s===s));return e}
+let HLDONE=new Set();
+function mk(e,t,hs,bi){const r=[];hs.forEach(x=>{if(!x||!x.t)return;let i=-1;
+  if(x.b!==undefined){if(x.b!==bi)return;i=t.substr(x.o,x.t.length)===x.t?x.o:t.indexOf(x.t)}
+  else{if(HLDONE.has(x.id))return;i=t.indexOf(x.t);if(i>=0)HLDONE.add(x.id)}
+  if(i>=0)r.push([i,i+x.t.length,x])});
+  r.sort((a,b)=>a[0]-b[0]);let p=0;r.forEach(([a,b,x])=>{if(a<p)return;e.append(t.slice(p,a),h('mark',{class:'hc'+(x.c||0),'data-hid':String(x.id),title:'Bấm để đổi màu hoặc xóa'},t.slice(a,b)));p=b});e.append(t.slice(p))}
+function blk(b,s,bi){const[k,t,i,al]=b,e=h('div',{class:k==='h'?'hd h'+Math.min(i,3):(k==='l'?'li':'p')+' i'+Math.min(i,3),'data-b':1,'data-bi':bi});if(al)e.style.textAlign=al==='c'?'center':'right';mk(e,t,T.hl.filter(x=>x.s===s),bi);return e}
 const lvn=s=>s.lv===1?'Tiêu đề chính':'Tiêu đề phụ '+(s.lv-1);
 function renderQText(txt){const m=String(txt||'').match(/^\[(Thông hiểu|Phân tích|Vận dụng|So sánh|Nhận biết)\]\s*(.*)$/i);if(!m)return[txt];return[h('span',{class:'lv-tag'},m[1]),m[2]]}
 function tStudy(w){const s=D.secs[SEC],st=(D.study||[])[SEC],lv=T.hint[SEC]||0;
  w.append(h('div',{class:'row',style:'justify-content:space-between'},h('div',{class:'row'},btn(PEN?'🖍 Bút: BẬT':'🖍 Bút: tắt',()=>{PEN=!PEN;rc()},PEN?'':'g'),hlSw(HC(),i=>{T.hc=i;sv();rc()}),h('span',{class:'mut'},'Bôi đen chữ để highlight · bấm vào chữ đã tô để đổi màu / xóa.')),h('div',{class:'row'},T.hl.some(y=>y.s===SEC)?btn('🗑 Xóa highlight bước này',()=>{T.hl=T.hl.filter(y=>y.s!==SEC);sv();rc()},'g'):null,btn('🔄 Tạo lại ôn tập',()=>regenDoc('study'),'g'))),h('div',{class:'lab',style:'margin-top:8px'},lvn(s)+(s.pa?' · '+s.pa:'')),h('h2',{class:'st'},s.t));
- const rd=h('div',{class:'rd'});s.b.forEach(b=>rd.append(blk(b,SEC)));w.append(rd);
+ const rd=h('div',{class:'rd'});HLDONE=new Set();s.b.forEach((b,bi)=>rd.append(blk(b,SEC,bi)));w.append(rd);
  if(!st){w.append(h('p',{class:'mut'},'Chưa có nội dung ôn tập từng bước.'),btn('✨ Tạo nội dung ôn tập Đại học',()=>gen('study')));}
  else{const sx=h('div',{class:'step'});if(st.sum)sx.append(h('div',{class:'hint'},h('b',{},'Khái niệm cốt lõi & Mục tiêu nhận thức: '),st.sum));
   const hs=[st.h&&st.h[0],st.h&&st.h[1],st.c];['Gợi ý tư duy 1 (Khái niệm cốt lõi)','Gợi ý tư duy 2 (Mục tiêu nhận thức & Cơ chế)','Tổng kết / Chốt ý ôn thi'].forEach((l,i)=>{if(i<lv&&hs[i])sx.append(h('div',{class:'hint'},h('b',{},l+': '),hs[i]))});
@@ -529,7 +534,10 @@ function tHl(w){w.append(h('div',{class:'ttl'},h('i',{},'🖍'),'Nội dung đã
 function tProg(w){const Q0=D.mcq||[],Q=Q0.filter((q,i)=>!(T.bad&&T.bad[i])),ok=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]===q.a).length,dn=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]!=null).length,es=Object.values(T.es).filter(x=>x.g),av=es.length?Math.round(es.reduce((a,x)=>a+x.g.s,0)/es.length):null;
  w.append(h('p',{},'📝 Trắc nghiệm: làm '+dn+'/'+Q.length+', đúng '+ok),h('div',{class:'bar'},h('b',{style:'width:'+(Q.length?ok/Q.length*100:0)+'%'})),h('p',{},'✍️ Tự luận: '+(av==null?'chưa làm':es.length+' câu, trung bình '+av+'/100')),h('p',{},'🗒 Ghi chú: '+Object.values(T.notes).filter(Boolean).length+' bước · 🖍 Highlight: '+T.hl.length),h('div',{style:'margin-top:10px'},btn('↻ Cập nhật tiến độ mới nhất',async()=>{const fresh=await G('spaces/'+VIEW);if(fresh)P[VIEW]=fresh;if(CUR)await openDoc(CUR);else render();toast('Đã cập nhật tiến độ')} ,'g')))}
 document.addEventListener('mouseup',hlCap);document.addEventListener('touchend',()=>setTimeout(hlCap,50));
-function hlCap(e){if(!PEN||VIEW!==ME||!D||TAB!=='study')return;const sel=getSelection(),tx=sel.toString().trim();if(!tx||!sel.anchorNode)return;const bn=n=>(n.nodeType===3?n.parentNode:n).closest('[data-b]'),a=bn(sel.anchorNode),f=bn(sel.focusNode);if(!a||a!==f||!a.textContent.includes(tx))return;HLJ=Date.now();const ex=T.hl.find(y=>y.s===SEC&&y.t===tx);if(ex)ex.c=HC();else T.hl.push({id:Date.now(),s:SEC,t:tx,c:HC()});sel.removeAllRanges();sv();rc()}
+function hlCap(e){if(!PEN||VIEW!==ME||!D||TAB!=='study')return;const sel=getSelection(),tx=sel.toString().trim();if(!tx||!sel.anchorNode)return;const bn=n=>(n.nodeType===3?n.parentNode:n).closest('[data-b]'),a=bn(sel.anchorNode),f=bn(sel.focusNode);if(!a||a!==f||!a.textContent.includes(tx))return;const raw=sel.toString(),rg=sel.getRangeAt(0),pre=document.createRange();pre.selectNodeContents(a);pre.setEnd(rg.startContainer,rg.startOffset);
+  let off=pre.toString().length+(raw.length-raw.trimStart().length);const bt=a.textContent;if(bt.substr(off,tx.length)!==tx)off=bt.indexOf(tx);
+  const bi=+a.getAttribute('data-bi');if(!(off>=0)||isNaN(bi))return;
+  HLJ=Date.now();const ex=T.hl.find(y=>y.s===SEC&&y.b===bi&&y.o===off&&y.t===tx);if(ex)ex.c=HC();else T.hl.push({id:Date.now(),s:SEC,b:bi,o:off,t:tx,c:HC()});sel.removeAllRanges();sv();rc()}
 /* Pomodoro */
 const PM={f:true,left:1500,run:false,t:null,fm:25,bm:5};let pe=null;
 /* Đĩa than: quay theo PM.run, kim đặt xuống/nhấc lên */
