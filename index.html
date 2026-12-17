@@ -494,7 +494,7 @@ function tReview(w){
   w.append(h('div',{class:'ttl'},h('i',{},'📋'),'Xem lại bài đã làm'),h('p',{class:'mut'},`Trắc nghiệm: làm ${done.length}/${live.length}, đúng ${okn} · Tự luận: đã chấm ${eg.length}/${ES.length}${av==null?'':', trung bình '+av+'/100'} · ★ Đã đánh dấu: ${sM+sE}`));
   const seg=(a,cur,set)=>h('div',{class:'row',style:'margin:8px 0'},a.map(([v,l])=>btn(l,()=>{set(v);rc()},cur===v?'':'g')));
   w.append(seg([['mcq','📝 Trắc nghiệm'],['es','✍️ Tự luận']],RV,v=>{RV=v;RF='all'}));
-  const F={mcq:[['all','Tất cả'],['wrong','Làm sai'],['right','Làm đúng'],['todo','Chưa làm'],['hidden','Đã ẩn'],['star','★ Đã đánh dấu ('+sM+')']],es:[['all','Tất cả'],['graded','Đã chấm'],['todo','Chưa làm'],['star','★ Đã đánh dấu ('+sE+')']]}[RV];
+  const F={mcq:[['all','Tất cả'],['wrong','Làm sai'],['right','Làm đúng'],['hidden','Đã ẩn'],['star','★ Đã đánh dấu ('+sM+')']],es:[['all','Tất cả'],['graded','Đã chấm'],['star','★ Đã đánh dấu ('+sE+')']]}[RV];
   if(!F.some(x=>x[0]===RF))RF='all';
   w.append(seg(F,RF,v=>{RF=v}));
   const list=h('div',{});let n=0;
