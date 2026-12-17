@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VƯỢT VŨ MÔN USSH</title>
-<meta name="claude:search" content="Ứng dụng học tập tiếng Việt cho nhóm 5 người: tải tài liệu Word hoặc PDF, ôn tập từng bước có gợi ý, kiểm tra nhanh, trắc nghiệm, tự luận, ghi chú, highlight và đồng hồ Pomodoro. Giao diện đỏ đô như trình phát nhạc, giống một trang playlist truyện.">
+<meta name="claude:search" content="Ứng dụng học tập tiếng Việt cho nhóm 5 người: tải tài liệu Word hoặc PDF, ôn tập từng bước có gợi ý, trắc nghiệm, tự luận, ghi chú, highlight và đồng hồ Pomodoro. Giao diện đỏ đô như trình phát nhạc, giống một trang playlist truyện.">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbefed;--cd:#fff8f6;--ink:#6e0f15;--tx:#4d2a2d;--ac:#9b1c24;--ac2:#6e0f15;--ln:#e8c4c1;--sf:#f6dedb;--ok:#1d7a4a;--no:#b3261e;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -46,6 +46,7 @@ mark{background:#ffd54a;color:#3b1d00;border-radius:3px;padding:0 2px}
 .q{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--bg)}
 .op{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 13px;border:1px solid var(--ln);background:var(--cd);border-radius:12px;cursor:pointer;line-height:1.55}
 .op:hover{border-color:var(--ac)}.op.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.op.no{background:var(--no);color:#fff;border-color:var(--no)}
+.stb{float:right;background:none;border:0;cursor:pointer;font-size:24px;line-height:1;padding:0 2px 0 8px;color:var(--ac);opacity:.7}.stb:hover{opacity:1}.stb.on{color:#f5b301;opacity:1}
 .fb{font-size:13px;margin-top:8px;line-height:1.6}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{min-width:38px;text-align:center;border:1px solid var(--ln);border-radius:8px;background:var(--cd);color:var(--ac);font-size:11px;padding:3px 4px;cursor:pointer}
@@ -235,7 +236,7 @@ const firebaseConfig = {
 let DB=null,RTDB=null,CLOUD_MODE='local',CLOUD_ERR='',SMP=null,ME=null,VIEW=null,P={},CUR=null,D=null,T=null,TAB='study',SEC=0,PEN=false,QF='all',QLV='all',QM='all',QL=[],QI=0,BUSY='',HB=null,svT=null;
 const Q_VER=8;
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms||10000))]);
-const dT=()=>({ev:[],hl:[],hint:[],mini:{},q:{},qh:{},notes:{},es:{},bad:{},eOn:false,cur:0});
+const dT=()=>({ev:[],hl:[],hint:[],mini:{},q:{},qh:{},notes:{},es:{},bad:{},star:{m:{},n:{},e:{}},eOn:false,cur:0});
 function toast(m){const e=h('div',{class:'tst'},m);document.body.append(e);setTimeout(()=>e.remove(),3200)}
 function ask(m,f){const o=h('div',{class:'ov'},h('div',{class:'card'},h('p',{},m),h('div',{class:'row'},btn('Đồng ý',()=>{o.remove();f()}),btn('Hủy',()=>o.remove(),'g'))));document.body.append(o)}
 function rtdbPath(p){
@@ -385,7 +386,7 @@ function setQL(){const Q=(D&&D.mcq)||[];QL=Q.map((q,i)=>i).filter(i=>!(T&&T.bad&
 function colC(){const c=h('div',{class:'col',id:'ctr'});if(!D){c.append(h('div',{class:'card'},h('div',{class:'ttl'},h('i',{},'▶'),'Bắt đầu'),h('p',{},VIEW===ME?'Hãy tải lên tài liệu Word hoặc PDF ở khung “Kho tài liệu” để bắt đầu ôn tập.':'Thành viên này chưa có tài liệu.')));return c}
  const own=VIEW===ME,tabs=own?[['study','📖 Ôn tập'],['quiz','📝 Trắc nghiệm'],['essay','✍️ Tự luận'],['review','📋 Xem lại'],['notes','🗒 Ghi chú'],['hl','🖍 Highlight']]:[['prog','📊 Tiến độ']];
  const bd=h('div',{});({study:tStudy,quiz:tQuiz,essay:tEssay,review:tReview,notes:tNotes,hl:tHl,prog:tProg})[TAB](bd);
- c.append(h('div',{class:'card'},h('div',{class:'tabs'},tabs.map(t=>h('button',{class:'tab'+(TAB===t[0]?' a':''),onclick:()=>{TAB=t[0];rc()}},t[1]))),heroEl(),own&&D.gst&&h('div',{class:'hint',style:'margin-bottom:10px'},D.gst),own&&!BUSY&&!!(D.mcq&&D.mcq.length)&&D.qVer!==Q_VER&&h('div',{class:'hint',style:'margin-bottom:10px'},h('b',{},'⚠ Bộ đề này tạo bằng phiên bản cũ: chưa có “căn cứ nguyên văn” và chưa qua kiểm chứng. '),'Nên soạn lại để đảm bảo đúng nội dung tài liệu. ',btn('✨ Soạn lại & kiểm chứng đề',()=>ask('Soạn lại toàn bộ đề trắc nghiệm và kiểm tra nhanh? Kết quả làm bài cũ của tài liệu này sẽ bị xóa (chỉ khi đề mới tạo thành công).',()=>regenDoc('all')))),bd));return c}
+ c.append(h('div',{class:'card'},h('div',{class:'tabs'},tabs.map(t=>h('button',{class:'tab'+(TAB===t[0]?' a':''),onclick:()=>{TAB=t[0];rc()}},t[1]))),heroEl(),own&&D.gst&&h('div',{class:'hint',style:'margin-bottom:10px'},D.gst),own&&!BUSY&&!!(D.mcq&&D.mcq.length)&&D.qVer!==Q_VER&&h('div',{class:'hint',style:'margin-bottom:10px'},h('b',{},'⚠ Bộ đề này tạo bằng phiên bản cũ: chưa có “căn cứ nguyên văn” và chưa qua kiểm chứng. '),'Nên soạn lại để đảm bảo đúng nội dung tài liệu. ',btn('✨ Soạn lại & kiểm chứng đề',()=>ask('Soạn lại toàn bộ đề trắc nghiệm? Kết quả làm bài cũ của tài liệu này sẽ bị xóa (chỉ khi đề mới tạo thành công).',()=>regenDoc('all')))),bd));return c}
 const sh=(ic,eb,t,pl)=>h('div',{class:'sh'},h('div',{class:'ic'},ic),h('div',{},h('div',{class:'eyebrow'},eb),h('h3',{},t)),pl&&h('span',{class:'pill'},pl));
 function discScene(){const on=window.__arm?' on':'';return h('div',{class:'pcv'},h('div',{class:'vin'},h('div',{class:'vd'},h('div',{class:'vl'},h('s',{class:'t'},'✦'),h('s',{class:'b'},'✦'),h('i',{class:'vm'}))),h('div',{class:'vs'})),h('div',{class:'trest'}),h('div',{class:'tt'},h('div',{class:'ta'+on},h('div',{class:'tbar'}),h('div',{class:'tw'}),h('div',{class:'ths'})),h('div',{class:'tbase'})),h('div',{class:'led'+on}))}
 function heroEl(){const n=D.secs.length,own=VIEW===ME,go=i=>()=>{SEC=(i+n)%n;T.cur=SEC;sv();rc()},cb=(l,f,c,t)=>h('button',{class:'cb'+(c||''),onclick:f,title:t||null,'aria-label':t||null},l),pad=i=>String(i).padStart(3,'0');
@@ -402,8 +403,8 @@ function heroEl(){const n=D.secs.length,own=VIEW===ME,go=i=>()=>{SEC=(i+n)%n;T.c
 const rc=()=>{const sx=window.scrollX,sy=window.scrollY,ctr=$('#ctr');if(ctr)ctr.replaceWith(colC());rt();window.scrollTo(sx,sy);requestAnimationFrame(()=>window.scrollTo(sx,sy))},rt=()=>{const t=$('#trk');if(t){const st=t.scrollTop,n=trk();t.replaceWith(n);n.scrollTop=st}};
 function trk(){const c=h('div',{class:'card',id:'trk'}),pad=i=>String(i+1).padStart(3,'0');if(!D)return c.append(sh(I('disc'),'Complete tracklist','Mục lục')),c;
  const n=D.secs.length,Q=D.mcq||[],w=h('div',{class:'chips'});
- D.secs.forEach((s,i)=>w.append(h('button',{class:'chip e'+(T.ev[i]||0)+(i===SEC?' c':''),title:s.t,onclick:()=>{SEC=i;T.cur=i;TAB=VIEW===ME?'study':'prog';sv();rc()}},pad(i))));
- c.append(sh(I('disc'),'Complete tracklist','Mục lục',pad(n-1)+' tracks'),h('div',{class:'leg'},h('span',{class:'pill'},'Chưa rõ'),h('span',{class:'pill',style:'background:var(--sf);font-weight:700'},'Tạm hiểu'),h('span',{class:'pill',style:'background:var(--ac);color:#fff'},'Nắm vững')),h('div',{class:'dh'},h('div',{},h('div',{class:'eyebrow w'},'Original album'),h('b',{},'Main disc · Ôn tập')),h('span',{class:'rng'},'[001-'+pad(n-1)+']')),h('div',{class:'db scr'},w));
+ D.secs.forEach((s,i)=>w.append(h('button',{class:'chip'+(i===SEC?' c':''),title:s.t,onclick:()=>{SEC=i;T.cur=i;TAB=VIEW===ME?'study':'prog';sv();rc()}},pad(i))));
+ c.append(sh(I('disc'),'Complete tracklist','Mục lục',pad(n-1)+' tracks'),h('div',{class:'dh'},h('div',{},h('div',{class:'eyebrow w'},'Original album'),h('b',{},'Main disc · Ôn tập')),h('span',{class:'rng'},'[001-'+pad(n-1)+']')),h('div',{class:'db scr'},w));
  if(Q.length){const w2=h('div',{class:'chips'});Q.forEach((q,i)=>w2.append(h('button',{class:'chip'+(T.q[i]==null?'':T.q[i]===q.a?' k':' w'),onclick:()=>{if(VIEW!==ME)return;TAB='quiz';QF='all';QLV='all';QM='all';setQL();QI=i;rc()}},pad(i))));c.append(h('div',{class:'dh b'},h('div',{},h('div',{class:'eyebrow w'},'Additional album'),h('b',{},'Bonus disc · Đề thi thử')),h('span',{class:'rng'},'[001-'+pad(Q.length-1)+']')),h('div',{class:'db'},w2))}
  return c.append(h('p',{class:'mut',style:'text-align:center'},'Bước hiện tại: '+pad(SEC))),c}
 function mk(e,t,hs){const r=[];hs.forEach(x=>{if(!x)return;let i=t.indexOf(x);while(i>=0){r.push([i,i+x.length]);i=t.indexOf(x,i+x.length)}});r.sort((a,b)=>a[0]-b[0]);let p=0;r.forEach(([a,b])=>{if(a<p)return;e.append(t.slice(p,a),h('mark',{},t.slice(a,b)));p=b});e.append(t.slice(p))}
@@ -417,9 +418,7 @@ function tStudy(w){const s=D.secs[SEC],st=(D.study||[])[SEC],lv=T.hint[SEC]||0;
  else{const sx=h('div',{class:'step'});if(st.sum)sx.append(h('div',{class:'hint'},h('b',{},'Khái niệm cốt lõi & Mục tiêu nhận thức: '),st.sum));
   const hs=[st.h&&st.h[0],st.h&&st.h[1],st.c];['Gợi ý tư duy 1 (Khái niệm cốt lõi)','Gợi ý tư duy 2 (Mục tiêu nhận thức & Cơ chế)','Tổng kết / Chốt ý ôn thi'].forEach((l,i)=>{if(i<lv&&hs[i])sx.append(h('div',{class:'hint'},h('b',{},l+': '),hs[i]))});
   if(lv<3)sx.append(btn(['Mở Gợi ý tư duy 1','Mở Gợi ý tư duy 2','Xem chốt ý ôn thi'][lv],()=>{T.hint[SEC]=lv+1;sv();rc()},'g'));
-  sx.append(h('div',{class:'lab',style:'margin-top:10px'},'Kiểm tra tư duy nhanh'));
-  (st.m||[]).forEach((q,j)=>{const key=SEC+'_'+j,an=T.mini[key];sx.append(h('div',{class:'q'},h('b',{},renderQText(q.q)),q.o.map((o,oi)=>h('button',{class:'op'+(an!=null?(oi===q.a?' ok':oi===an?' no':''):''),onclick:()=>{if(an!=null)return;T.mini[key]=oi;sv();rc()}},o)),an!=null&&h('div',{class:'fb'},(an===q.a?'✅ Chính xác. ':'❌ Chưa chính xác. ')+(q.e||''),srcEl(q))))});
-  sx.append(h('div',{class:'lab',style:'margin-top:10px'},'Mức độ nắm vững kiến thức thi cuối kỳ?'),h('div',{class:'row'},[['Chưa rõ',1],['Tạm hiểu',2],['Đã nắm vững',3]].map(([l,v])=>btn((T.ev[SEC]===v?'✔ ':'')+l,()=>{T.ev[SEC]=v;sv();rc()},T.ev[SEC]===v?'':'g'))));w.append(sx)}
+  w.append(sx)}
  w.append(h('div',{class:'row',style:'margin-top:12px;justify-content:space-between'},btn('‹ Bước trước',()=>{if(SEC>0){SEC--;T.cur=SEC;sv();rc()}},'g'),h('span',{class:'mut'},(SEC+1)+' / '+D.secs.length),btn('Bước sau ›',()=>{if(SEC<D.secs.length-1){SEC++;T.cur=SEC;sv();rc()}},'g')))}
 function tQuiz(w){const Q=D.mcq||[];if(!Q.length){w.append(h('p',{class:'mut'},D.gst||'Chưa có bộ đề trắc nghiệm ôn thi cuối kỳ.'),btn('✨ Tạo bộ đề ôn thi (có kiểm chứng căn cứ)',()=>gen('mcq')));return}
  const sel=h('select',{onchange:()=>{QF=sel.value;QI=0;setQL();rc()}},h('option',{value:'all'},'Tất cả chuyên đề / tiêu đề'),D.secs.map((s,i)=>h('option',{value:i,selected:String(QF)===String(i)},(i+1)+'. '+s.t)));
@@ -431,9 +430,10 @@ function tQuiz(w){const Q=D.mcq||[];if(!Q.length){w.append(h('p',{class:'mut'},D
  if(!QL.length){w.append(h('p',{},QM==='wrong'?'🎉 Không có câu sai nào để ôn lại.':'Không có câu hỏi phù hợp với bộ lọc hiện tại.'));return}
  w.append(h('div',{class:'chips',style:'margin-top:8px'},QL.map((i,n)=>h('button',{class:'chip'+(T.q[i]==null?'':T.q[i]===Q[i].a?' k':' w')+(n===QI?' c':''),onclick:()=>{QI=n;rc()}},n+1))));
  const i=QL[QI],q=Q[i],an=T.q[i];
- w.append(h('div',{class:'q'},h('div',{class:'lab'},'Câu '+(QI+1)+'/'+QL.length+' · '+((D.secs[q.s]||{}).t||'')),h('b',{},renderQText(q.q)),q.o.map((o,oi)=>h('button',{class:'op'+(an!=null?(oi===q.a?' ok':oi===an?' no':''):''),onclick:()=>{if(an!=null)return;T.q[i]=oi;sv();rc()}},o)),an==null&&h('div',{},btn('💡 Gợi ý tư duy',()=>{T.qh[i]=1;rc()},'g'),T.qh[i]&&h('div',{class:'hint'},q.h||'Hãy liên hệ bản chất khái niệm cốt lõi và mục tiêu nhận thức luận trong chuyên đề tương ứng.')),an!=null&&h('div',{class:'fb'},h('b',{},an===q.a?'✅ Chính xác. ':'❌ Chưa chính xác. '),q.e,srcEl(q),q.u&&h('div',{class:'mut'},'⚠ Câu này chưa qua bước kiểm tra chéo đáp án — hãy đối chiếu với căn cứ.'),h('div',{style:'margin-top:6px'},btn('🚩 Câu này sai/mơ hồ — ẩn khỏi đề',()=>{T.bad=T.bad||{};T.bad[i]=1;sv();setQL();rc()},'g')),an!==q.a&&h('div',{style:'margin-top:6px'},btn('Thử lại câu này',()=>{delete T.q[i];sv();rc()},'g')))),
+ w.append(h('div',{class:'q'},starBtn('m',i),h('div',{class:'lab'},'Câu '+(QI+1)+'/'+QL.length+' · '+((D.secs[q.s]||{}).t||'')),h('b',{},renderQText(q.q)),q.o.map((o,oi)=>h('button',{class:'op'+(an!=null?(oi===q.a?' ok':oi===an?' no':''):''),onclick:()=>{if(an!=null)return;T.q[i]=oi;sv();rc()}},o)),an==null&&h('div',{},btn('💡 Gợi ý tư duy',()=>{T.qh[i]=1;rc()},'g'),T.qh[i]&&h('div',{class:'hint'},q.h||'Hãy liên hệ bản chất khái niệm cốt lõi và mục tiêu nhận thức luận trong chuyên đề tương ứng.')),an!=null&&h('div',{class:'fb'},h('b',{},an===q.a?'✅ Chính xác. ':'❌ Chưa chính xác. '),q.e,srcEl(q),q.u&&h('div',{class:'mut'},'⚠ Câu này chưa qua bước kiểm tra chéo đáp án — hãy đối chiếu với căn cứ.'),h('div',{style:'margin-top:6px'},btn('🚩 Câu này sai/mơ hồ — ẩn khỏi đề',()=>{T.bad=T.bad||{};T.bad[i]=1;sv();setQL();rc()},'g')),an!==q.a&&h('div',{style:'margin-top:6px'},btn('Thử lại câu này',()=>{delete T.q[i];sv();rc()},'g')))),
   h('div',{class:'row',style:'justify-content:space-between'},btn('‹ Câu trước',()=>{if(QI>0){QI--;rc()}},'g'),btn('Câu tiếp ›',()=>{if(QI<QL.length-1){QI++;rc()}},'g')));
- if(live.length&&done.length===live.length)w.append(h('div',{class:'hint'},h('b',{},'🏁 Tổng kết đề thi thử: '),`${ok.length}/${live.length} câu đúng (${Math.round(ok.length/live.length*100)}%).`+(wr?' Hãy bấm “Ôn lại câu sai” để củng cố kiến thức.':' Xuất sắc!')))
+ if(live.length&&done.length===live.length)w.append(h('div',{class:'hint'},h('b',{},'🏁 Tổng kết đề thi thử: '),`${ok.length}/${live.length} câu đúng (${Math.round(ok.length/live.length*100)}%).`+(wr?' Hãy bấm “Ôn lại câu sai” để củng cố kiến thức.':' Xuất sắc!')));
+ if(VIEW===ME&&live.length&&done.length===live.length)w.append(moreBox('mcq','➕ Bạn đã làm hết lượt này. Muốn làm thêm?'))
 }
 const nz=s=>String(s).toLowerCase().normalize('NFC');
 const tok=s=>nz(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -482,32 +482,30 @@ function tEssay(w){w.append(h('div',{class:'row',style:'justify-content:space-be
    let g;try{g=await gradeAI(q,ans)}catch(err){g=gradeLocal(ans,q);g.note=(err&&(err.message==='NOAI'||err.code==='not_granted'))?'Chưa dùng được AI nên chỉ chấm sơ bộ theo từ khóa. Hãy dán Gemini API Key hoặc mở trong Claude để chấm theo ý nghĩa.':'Chấm bằng AI không thành công ('+((err&&(err.message||err.code))||'lỗi')+') nên chỉ chấm sơ bộ theo từ khóa — thử bấm chấm lại.'}
    const old=T.es[i],hist=((old&&old.hist)||[]).slice(-4);if(old&&old.g&&old.a)hist.push({a:old.a,s:old.g.s,t:old.t||0});
    T.es[i]={a:ans,g,t:Date.now(),hist};sv();out.textContent='';out.append(essayResult(g,q));bt.disabled=false;bt.textContent='Chấm lại';rt()});
-  w.append(h('div',{class:'q'},h('div',{class:'lab'},'Câu tự luận '+(i+1)),h('b',{},q.q),ta,bt,out))})}
+  w.append(h('div',{class:'q'},starBtn('e',i),h('div',{class:'lab'},'Câu tự luận '+(i+1)),h('b',{},q.q),ta,bt,out))});
+  if(VIEW===ME&&D.essay.length&&D.essay.every((q,i)=>T.es[i]&&T.es[i].g))w.append(moreBox('essay','➕ Bạn đã chấm hết các câu tự luận. Muốn làm thêm?'))}
 /* ===== XEM LẠI TẤT CẢ BÀI ĐÃ LÀM ===== */
 let RV='mcq',RF='all';
 function revOpts(q,an){return q.o.map((o,oi)=>h('div',{class:'op'+(oi===q.a?' ok':an===oi?' no':''),style:'cursor:default'},o+(oi===q.a?(an===oi?'  ✔ Bạn chọn đúng':'  ✔ Đáp án đúng'):an===oi?'  ✘ Bạn chọn':'')))}
 function tReview(w){
   const Q=D.mcq||[],bad=i=>!!(T.bad&&T.bad[i]),live=Q.map((q,i)=>i).filter(i=>!bad(i)),done=live.filter(i=>T.q[i]!=null),okn=done.filter(i=>T.q[i]===Q[i].a).length;
   const ES=D.essay||[],eg=ES.filter((q,i)=>T.es[i]&&T.es[i].g),av=eg.length?Math.round(eg.reduce((a,q)=>a+T.es[ES.indexOf(q)].g.s,0)/eg.length):null;
-  const mini=[];(D.study||[]).forEach((st,si)=>st&&(st.m||[]).forEach((q,j)=>mini.push({q,si,an:T.mini[si+'_'+j]})));const md=mini.filter(x=>x.an!=null);
-  w.append(h('div',{class:'ttl'},h('i',{},'📋'),'Xem lại bài đã làm'),h('p',{class:'mut'},`Trắc nghiệm: làm ${done.length}/${live.length}, đúng ${okn} · Kiểm tra nhanh: ${md.length}/${mini.length} · Tự luận: đã chấm ${eg.length}/${ES.length}${av==null?'':', trung bình '+av+'/100'}`));
+  const sM=Q.filter((q,i)=>starOn('m',i)).length,sE=ES.filter((q,i)=>starOn('e',i)).length;
+  w.append(h('div',{class:'ttl'},h('i',{},'📋'),'Xem lại bài đã làm'),h('p',{class:'mut'},`Trắc nghiệm: làm ${done.length}/${live.length}, đúng ${okn} · Tự luận: đã chấm ${eg.length}/${ES.length}${av==null?'':', trung bình '+av+'/100'} · ★ Đã đánh dấu: ${sM+sE}`));
   const seg=(a,cur,set)=>h('div',{class:'row',style:'margin:8px 0'},a.map(([v,l])=>btn(l,()=>{set(v);rc()},cur===v?'':'g')));
-  w.append(seg([['mcq','📝 Trắc nghiệm'],['mini','⚡ Kiểm tra nhanh'],['es','✍️ Tự luận']],RV,v=>{RV=v;RF='all'}));
-  const F={mcq:[['all','Tất cả'],['wrong','Làm sai'],['right','Làm đúng'],['todo','Chưa làm'],['hidden','Đã ẩn']],mini:[['all','Tất cả'],['wrong','Làm sai'],['right','Làm đúng'],['todo','Chưa làm']],es:[['all','Tất cả'],['graded','Đã chấm'],['todo','Chưa làm']]}[RV];
+  w.append(seg([['mcq','📝 Trắc nghiệm'],['es','✍️ Tự luận']],RV,v=>{RV=v;RF='all'}));
+  const F={mcq:[['all','Tất cả'],['wrong','Làm sai'],['right','Làm đúng'],['todo','Chưa làm'],['hidden','Đã ẩn'],['star','★ Đã đánh dấu ('+sM+')']],es:[['all','Tất cả'],['graded','Đã chấm'],['todo','Chưa làm'],['star','★ Đã đánh dấu ('+sE+')']]}[RV];
   if(!F.some(x=>x[0]===RF))RF='all';
   w.append(seg(F,RF,v=>{RF=v}));
   const list=h('div',{});let n=0;
   if(RV==='mcq')Q.forEach((q,i)=>{const an=T.q[i],hid=bad(i),st=hid?'hidden':an==null?'todo':an===q.a?'right':'wrong';
-    if(RF!=='all'&&RF!==st)return;if(RF==='all'&&hid&&false)return;n++;
+    if(RF==='star'){if(!starOn('m',i))return}else if(RF!=='all'&&RF!==st)return;n++;
     const tag={hidden:'🚩 Đã ẩn',todo:'Chưa làm',right:'✅ Đúng',wrong:'❌ Sai'}[st];
-    list.append(h('div',{class:'q'},h('div',{class:'lab'},`Câu ${i+1} · ${(D.secs[q.s]||{}).t||''} · ${tag}`),h('b',{},renderQText(q.q)),revOpts(q,an),
+    list.append(h('div',{class:'q'},starBtn('m',i,1),h('div',{class:'lab'},`Câu ${i+1} · ${(D.secs[q.s]||{}).t||''} · ${tag}`),h('b',{},renderQText(q.q)),revOpts(q,an),
       h('details',{},h('summary',{},'Giải thích & căn cứ'),h('div',{class:'fb'},q.e,srcEl(q),q.u&&h('div',{class:'mut'},'⚠ Câu này chưa qua bước kiểm tra chéo đáp án.'))),
       h('div',{class:'row',style:'margin-top:6px'},btn('Đến câu này',()=>{TAB='quiz';QF='all';QLV='all';QM='all';if(T.bad&&T.bad[i]){delete T.bad[i];sv()}setQL();QI=Math.max(0,QL.indexOf(i));rc()},'g'),an!=null&&!hid&&btn('Làm lại câu này',()=>{delete T.q[i];sv();rc()},'g'),hid&&btn('Hiện lại câu này',()=>{delete T.bad[i];sv();rc()},'g'))))});
-  else if(RV==='mini')mini.forEach((x,k)=>{const q=x.q,an=x.an,st=an==null?'todo':an===q.a?'right':'wrong';if(RF!=='all'&&RF!==st)return;n++;
-    list.append(h('div',{class:'q'},h('div',{class:'lab'},`Bước ${x.si+1} · ${(D.secs[x.si]||{}).t||''} · ${{todo:'Chưa làm',right:'✅ Đúng',wrong:'❌ Sai'}[st]}`),h('b',{},renderQText(q.q)),revOpts(q,an),h('details',{},h('summary',{},'Giải thích & căn cứ'),h('div',{class:'fb'},q.e||'',srcEl(q))),
-      h('div',{class:'row',style:'margin-top:6px'},btn('Đến bước này',()=>{SEC=x.si;T.cur=x.si;TAB='study';sv();rc()},'g'))))});
-  else ES.forEach((q,i)=>{const r=T.es[i],st=r&&r.g?'graded':'todo';if(RF!=='all'&&RF!==st)return;n++;
-    list.append(h('div',{class:'q'},h('div',{class:'lab'},`Câu tự luận ${i+1} · ${r&&r.g?'Điểm '+r.g.s+'/100'+(r.t?' · '+fmt(r.t):''):'Chưa làm'}`),h('b',{},q.q),
+  else ES.forEach((q,i)=>{const r=T.es[i],st=r&&r.g?'graded':'todo';if(RF==='star'){if(!starOn('e',i))return}else if(RF!=='all'&&RF!==st)return;n++;
+    list.append(h('div',{class:'q'},starBtn('e',i,1),h('div',{class:'lab'},`Câu tự luận ${i+1} · ${r&&r.g?'Điểm '+r.g.s+'/100'+(r.t?' · '+fmt(r.t):''):'Chưa làm'}`),h('b',{},q.q),
       r&&r.a?h('div',{class:'hint',style:'white-space:pre-wrap'},h('b',{},'Bài làm của bạn: '),r.a):h('p',{class:'mut'},'Bạn chưa làm câu này.'),
       r&&r.g?h('div',{class:'fb'},essayResult(r.g,q)):h('details',{},h('summary',{},'Xem định hướng đáp án'),h('div',{class:'hint'},q.m)),
       r&&r.hist&&r.hist.length?h('details',{},h('summary',{},'Các lần làm trước ('+r.hist.length+')'),r.hist.slice().reverse().map(x=>h('div',{class:'hint',style:'white-space:pre-wrap'},h('b',{},x.s+'/100'+(x.t?' · '+fmt(x.t):'')+': '),x.a))):null,
@@ -517,8 +515,8 @@ function tReview(w){
 }
 function tNotes(w){const s=D.secs[SEC],ta=h('textarea',{rows:10,placeholder:'Ghi chú hệ thống khái niệm cốt lõi, mục tiêu nhận thức luận cho chuyên đề này…'});ta.value=T.notes[SEC]||'';ta.addEventListener('input',()=>{T.notes[SEC]=ta.value;sv()});w.append(h('div',{class:'lab'},'Sổ tay ôn thi · bước '+(SEC+1)),h('h2',{class:'st'},s.t),ta)}
 function tHl(w){w.append(h('div',{class:'ttl'},h('i',{},'🖍'),'Nội dung đã highlight'));if(!T.hl.length)w.append(h('p',{class:'mut'},'Chưa có highlight nào.'));T.hl.forEach(x=>w.append(h('div',{class:'hint'},h('div',{class:'mut'},'Bước '+(x.s+1)+': '+((D.secs[x.s]||{}).t||'')),h('mark',{},x.t),h('div',{},btn('Xóa',()=>{T.hl=T.hl.filter(y=>y.id!==x.id);sv();rc()},'g')))))}
-function tProg(w){const Q0=D.mcq||[],Q=Q0.filter((q,i)=>!(T.bad&&T.bad[i])),ok=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]===q.a).length,dn=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]!=null).length,ev=[1,2,3].map(v=>T.ev.filter(x=>x===v).length),es=Object.values(T.es).filter(x=>x.g),av=es.length?Math.round(es.reduce((a,x)=>a+x.g.s,0)/es.length):null;
- w.append(h('p',{},'📖 Ôn tập: chưa rõ '+ev[0]+' · tạm hiểu '+ev[1]+' · nắm vững '+ev[2]+' / '+D.secs.length+' bước'),h('div',{class:'bar'},h('b',{style:'width:'+ev[2]/D.secs.length*100+'%'})),h('p',{},'📝 Trắc nghiệm: làm '+dn+'/'+Q.length+', đúng '+ok),h('div',{class:'bar'},h('b',{style:'width:'+(Q.length?ok/Q.length*100:0)+'%'})),h('p',{},'✍️ Tự luận: '+(av==null?'chưa làm':es.length+' câu, trung bình '+av+'/100')),h('p',{},'🗒 Ghi chú: '+Object.values(T.notes).filter(Boolean).length+' bước · 🖍 Highlight: '+T.hl.length),h('div',{style:'margin-top:10px'},btn('↻ Cập nhật tiến độ mới nhất',async()=>{const fresh=await G('spaces/'+VIEW);if(fresh)P[VIEW]=fresh;if(CUR)await openDoc(CUR);else render();toast('Đã cập nhật tiến độ')} ,'g')))}
+function tProg(w){const Q0=D.mcq||[],Q=Q0.filter((q,i)=>!(T.bad&&T.bad[i])),ok=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]===q.a).length,dn=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]!=null).length,es=Object.values(T.es).filter(x=>x.g),av=es.length?Math.round(es.reduce((a,x)=>a+x.g.s,0)/es.length):null;
+ w.append(h('p',{},'📝 Trắc nghiệm: làm '+dn+'/'+Q.length+', đúng '+ok),h('div',{class:'bar'},h('b',{style:'width:'+(Q.length?ok/Q.length*100:0)+'%'})),h('p',{},'✍️ Tự luận: '+(av==null?'chưa làm':es.length+' câu, trung bình '+av+'/100')),h('p',{},'🗒 Ghi chú: '+Object.values(T.notes).filter(Boolean).length+' bước · 🖍 Highlight: '+T.hl.length),h('div',{style:'margin-top:10px'},btn('↻ Cập nhật tiến độ mới nhất',async()=>{const fresh=await G('spaces/'+VIEW);if(fresh)P[VIEW]=fresh;if(CUR)await openDoc(CUR);else render();toast('Đã cập nhật tiến độ')} ,'g')))}
 document.addEventListener('mouseup',hlCap);document.addEventListener('touchend',()=>setTimeout(hlCap,50));
 function hlCap(e){if(!PEN||VIEW!==ME||!D||TAB!=='study')return;const sel=getSelection(),tx=sel.toString().trim();if(!tx||!sel.anchorNode)return;const bn=n=>(n.nodeType===3?n.parentNode:n).closest('[data-b]'),a=bn(sel.anchorNode),f=bn(sel.focusNode);if(!a||a!==f||!a.textContent.includes(tx))return;T.hl.push({id:Date.now(),s:SEC,t:tx});sel.removeAllRanges();sv();rc()}
 /* Pomodoro */
@@ -1008,15 +1006,15 @@ async function gen(w,silent){
       const st=[];
       for(let a=0;a<doc.secs.length;a+=5){
         prog(`Đang soạn nội dung ôn tập ${Math.min(a+5,doc.secs.length)}/${doc.secs.length}…`);
-        const r=await sj(RULE+`Với mỗi chuyên đề dưới đây, bám sát tuyệt đối thuật ngữ, định nghĩa, luận điểm trong tài liệu để biên soạn hướng dẫn ôn thi (KHÔNG cắt dán nguyên xi câu văn, KHÔNG suy diễn ngoài tài liệu). Trong "m" tạo 2 câu kiểm tra nhanh, ít nhất 1 câu [Vận dụng] bằng tình huống/ví dụ thực tế; mỗi câu BẮT BUỘC có "src" = đoạn trích NGUYÊN VĂN (liền mạch, 40-220 ký tự) từ tài liệu làm căn cứ; chỉ một đáp án đúng, ba đáp án nhiễu sai rõ ràng. Trả về mảng JSON [{"i":số thứ tự #,"sum":"tóm tắt chuẩn xác khái niệm & luận điểm gốc 2-3 câu","h":["gợi ý tư duy 1 (không lộ đáp án)","gợi ý tư duy 2"],"c":"chốt ý trọng tâm thi cuối kỳ","m":[{"q":"[Thông hiểu|Phân tích|Vận dụng|So sánh] câu hỏi","o":["","","",""],"a":0,"src":"","e":"giải thích bám sát tài liệu, chỉ ra vì sao từng phương án nhiễu sai"}]}].\n\n`+doc.secs.slice(a,a+5).map((s,j)=>stx(s,a+j,3000)).join('\n\n'));
+        const r=await sj(RULE+`Với mỗi chuyên đề dưới đây, bám sát tuyệt đối thuật ngữ, định nghĩa, luận điểm trong tài liệu để biên soạn hướng dẫn ôn thi (KHÔNG cắt dán nguyên xi câu văn, KHÔNG suy diễn ngoài tài liệu). Trả về mảng JSON [{"i":số thứ tự #,"sum":"tóm tắt chuẩn xác khái niệm & luận điểm gốc 2-3 câu","h":["gợi ý tư duy 1 (không lộ đáp án)","gợi ý tư duy 2"],"c":"chốt ý trọng tâm thi cuối kỳ"}].\n\n`+doc.secs.slice(a,a+5).map((s,j)=>stx(s,a+j,3000)).join('\n\n'));
         (Array.isArray(r)?r:[]).forEach(x=>{
           if(!x||!Number.isInteger(x.i)||!doc.secs[x.i])return;
-          x.m=balanceAndShuffleOptions((Array.isArray(x.m)?x.m:[]).filter(okQ).filter(q=>{q.s=x.i;return groundQ(q,SK)}).slice(0,2));
+          x.m=[];
           st[x.i]=x;
         });
       }
       doc.study=st;
-      await resetT(did,t=>{t.hint=[];t.mini={}});
+      await resetT(did,t=>{t.hint=[];t.mini={};t.star=Object.assign({m:{},n:{},e:{}},t.star,{n:{}})});
       await sd(doc,did);
     }
     if(w==='all'||w==='mcq'){
@@ -1050,7 +1048,7 @@ async function gen(w,silent){
       if(bank.length<5)throw new Error(`Chỉ có ${bank.length} câu vượt qua kiểm chứng (đã loại ${dropped} câu)${stopped?'; dừng vì lỗi: '+stopped:''}`);
       doc.mcq=balanceAndShuffleOptions(bank.slice(0,60));
       doc.qVer=Q_VER;
-      await resetT(did,t=>{t.q={};t.qh={};t.bad={}});
+      await resetT(did,t=>{t.q={};t.qh={};t.bad={};t.star=Object.assign({m:{},n:{},e:{}},t.star,{m:{}})});
       await sd(doc,did);
       notes.push(`Đề trắc nghiệm: ${doc.mcq.length} câu, mỗi câu có căn cứ nguyên văn trong tài liệu; đã loại ${dropped} câu không kiểm chứng được.`+(unv?` ${unv} câu chưa qua bước kiểm tra chéo (có nhãn ⚠).`:'')+(stopped?` Chưa phủ hết tài liệu do lỗi: ${stopped} — bấm “Tạo lại đề” để thử lại.`:''));
     }
@@ -1066,7 +1064,7 @@ async function gen(w,silent){
       }).filter(Boolean);
       if(es.length<3)throw new Error('Chưa soạn được đủ câu tự luận hợp lệ (từ khóa phải có trong tài liệu)');
       doc.essay=es;
-      await resetT(did,t=>{t.es={}});
+      await resetT(did,t=>{t.es={};t.star=Object.assign({m:{},n:{},e:{}},t.star,{e:{}})});
       await sd(doc,did);
       notes.push(`Đề tự luận: ${es.length} câu.`);
     }
@@ -1080,6 +1078,126 @@ async function gen(w,silent){
     }else doc.gst='Lỗi tạo nội dung: '+((e&&(e.message||e.code))||'không rõ')+'. Đề cũ (nếu có) được giữ nguyên. Bấm nút để thử lại.';
     ui();
   }
+}
+
+/* ============================================================================
+   LÀM THÊM ~10 CÂU (TRẮC NGHIỆM / TỰ LUẬN) — KHÔNG TRÙNG Ý VỚI CÂU ĐÃ CÓ
+   ============================================================================ */
+let MORE=null;
+const sigTok=s=>new Set(tok(String(s||'').replace(/^\s*\[[^\]]+\]\s*/,'')).filter(x=>x.length>2&&!STOP_VI.has(x)));
+const jac=(a,b)=>{if(!a.size||!b.size)return 0;let n=0;a.forEach(x=>{if(b.has(x))n++});return n/(a.size+b.size-n)};
+function secCover(doc,extra){
+  const n=doc.secs.map(()=>0),add=q=>{if(q&&Number.isInteger(q.s)&&n[q.s]!=null)n[q.s]++};
+  (doc.mcq||[]).forEach(add);(extra||[]).forEach(add);(doc.essay||[]).forEach(add);
+  return n;
+}
+// Ưu tiên các phần tài liệu đã được hỏi ít nhất để câu mới phủ rộng, khác ý
+function pickSecs(doc,extra,budget){
+  const n=secCover(doc,extra),ix=shuf(doc.secs.map((s,i)=>i)).sort((a,b)=>n[a]-n[b]),out=[];let tot=0;
+  for(const i of ix){const L=Math.min(doc.secs[i].b.map(b=>b[1]).join('\n').length,3000);if(!L)continue;if(out.length&&tot+L>budget)break;out.push(i);tot+=L}
+  return out.sort((a,b)=>a-b);
+}
+function oldQs(doc,extra){
+  const L=[...(doc.mcq||[]),...(extra||[])];return L;
+}
+function dupMcq(c,L){
+  const ck=KEEP(c.src),cq=sigTok(c.q),cs=sigTok(c.src),ct=sigTok(c.q+' '+(c.o[c.a]||''));
+  return L.some(e=>{
+    const ek=KEEP(e.src||'');
+    if(ck.length>=18&&ek.length>=18&&(ck.includes(ek)||ek.includes(ck)))return true;   // cùng đoạn căn cứ = cùng ý
+    if(e.src&&jac(cs,sigTok(e.src))>=.6)return true;
+    if(jac(cq,sigTok(e.q))>=.55)return true;                                            // hỏi lại cùng một ý
+    return jac(ct,sigTok(e.q+' '+((e.o||[])[e.a]||'')))>=.6;
+  });
+}
+function dupEs(x,L){
+  const ks=new Set((x.k||[]).map(KEEP)),xq=sigTok(x.q),xm=sigTok(x.m);
+  return L.some(e=>{
+    if(jac(xq,sigTok(e.q))>=.5)return true;
+    const es=new Set((e.k||[]).map(KEEP));let n=0;ks.forEach(k=>{if(es.has(k))n++});
+    if(Math.min(ks.size,es.size)&&n/Math.min(ks.size,es.size)>=.6)return true;          // cùng bộ thuật ngữ trọng tâm
+    return jac(xm,sigTok(e.m))>=.5;
+  });
+}
+function moreBox(kind,title){
+  const busy=MORE&&MORE.k===kind,b=btn(busy?'⏳ '+MORE.m:'➕ Làm thêm 10 câu mới',()=>moreQ(kind));
+  b.disabled=!!MORE;
+  return h('div',{class:'hint',style:'margin-top:10px'},h('b',{},title),h('div',{class:'mut',style:'margin:4px 0 8px'},'Mỗi lần thêm khoảng 10 câu, soạn từ các phần tài liệu bạn được hỏi ít nhất; mọi câu trùng ý với những câu đã có sẽ bị loại.'),b);
+}
+async function moreQ(kind){
+  if(MORE||String(BUSY).startsWith('Đang')||VIEW!==ME)return;
+  const doc=D,did=CUR;if(!doc||!did)return;
+  const N=10,isQ=kind==='mcq',upd=m=>{MORE.m=m;if(D===doc)rc()};
+  MORE={k:kind,m:'Đang soạn…'};rc();
+  const acc=[];let start=0,lastErr='';
+  try{
+    const SK=doc.secs.map(s=>KEEP(s.b.map(b=>b[1]).join(' ')));
+    const all=SK.join('|');
+    for(let a=0;a<3&&acc.length<N;a++){
+      const need=N-acc.length,ix=pickSecs(doc,isQ?acc:[],14000);
+      const txt=ix.map(i=>stx(doc.secs[i],i,3000)).join('\n\n');
+      upd(`Đang soạn ${isQ?'câu trắc nghiệm':'câu tự luận'} mới (lần ${a+1}/3 · đã có ${acc.length}/${N})…`);
+      try{
+        if(isQ){
+          const old=oldQs(doc,acc),ban=old.slice(-120).map(q=>'- '+String(q.q||'').replace(/^\s*\[[^\]]+\]\s*/,'').slice(0,130)+(q.src?' | căn cứ: '+String(q.src).slice(0,60):'')).join('\n');
+          const r=await sj(RULE+`Bám sát tuyệt đối tài liệu dưới đây. Biên soạn đúng ${need+6} câu trắc nghiệm MỚI (thừa để dự phòng câu bị loại): khoảng 40% [Vận dụng] (tình huống/ví dụ thực tế), còn lại chia đều [Thông hiểu], [Phân tích], [So sánh]. YÊU CẦU CỐT LÕI: mỗi câu phải khai thác một khái niệm / luận điểm / đoạn căn cứ HOÀN TOÀN KHÁC với các câu đã có trong danh sách "CÁC CÂU ĐÃ CÓ" bên dưới; KHÔNG hỏi lại cùng một ý bằng cách diễn đạt khác, KHÔNG dùng lại cùng đoạn căn cứ, và các câu mới cũng không được trùng ý với nhau. Mỗi câu BẮT BUỘC có "src": đoạn trích NGUYÊN VĂN (liền mạch, 40-220 ký tự) từ tài liệu. Trả về mảng JSON [{"s":số thứ tự # của phần chứa căn cứ,"q":"[Mức độ] nội dung câu hỏi","o":["","","",""],"a":0,"src":"","e":"giải thích bám sát tài liệu, nêu vì sao từng phương án nhiễu sai","h":"gợi ý tư duy không lộ đáp án"}].\n\nCÁC CÂU ĐÃ CÓ (CẤM TRÙNG Ý):\n${ban||'(chưa có)'}\n\nTÀI LIỆU:\n`+txt);
+          const fresh=[];
+          (Array.isArray(r)?r:[]).filter(okQ).filter(q=>groundQ(q,SK)).forEach(q=>{if(!dupMcq(q,old.concat(fresh)))fresh.push(q)});
+          let keep=fresh;
+          if(fresh.length){
+            upd(`Đang kiểm tra chéo đáp án (lần ${a+1}/3)…`);
+            try{const m=await blindCheck(fresh,txt);keep=fresh.filter((q,i)=>m[i]&&m[i].ok===true&&m[i].pick===q.a)}
+            catch(e2){if(e2&&(e2.code==='not_granted'||e2.message==='NOAI'))throw e2;fresh.forEach(q=>{q.u=1})}
+          }
+          acc.push(...keep.slice(0,need));
+        }else{
+          const old=(doc.essay||[]).concat(acc),ban=old.map(q=>'- '+String(q.q||'').slice(0,150)+' | thuật ngữ: '+(q.k||[]).join(', ').slice(0,90)).join('\n');
+          const r=await sj(RULE+`Bám sát tuyệt đối tài liệu dưới đây (KHÔNG suy diễn ngoài tài liệu), biên soạn ${need+3} câu tự luận MỚI chuẩn đề thi cuối kỳ Đại học, mỗi câu yêu cầu phân tích lý thuyết kết hợp ví dụ/tình huống thực tế. YÊU CẦU CỐT LÕI: mỗi câu phải xoay quanh một khái niệm / luận điểm KHÁC HẲN các câu trong danh sách "CÁC CÂU ĐÃ CÓ"; không hỏi lại cùng ý bằng cách diễn đạt khác và các câu mới không trùng ý nhau. Trường "k" gồm 4-6 thuật ngữ/luận điểm chuẩn PHẢI xuất hiện nguyên văn trong tài liệu. Trả về mảng JSON [{"s":số # phần,"q":"","k":[""],"m":"định hướng đáp án chuẩn 3-5 câu bám sát tài liệu"}].\n\nCÁC CÂU ĐÃ CÓ (CẤM TRÙNG Ý):\n${ban||'(chưa có)'}\n\nTÀI LIỆU:\n`+txt);
+          const fresh=[];
+          (Array.isArray(r)?r:[]).forEach(x=>{
+            if(!x||!x.q||!Array.isArray(x.k)||!x.m)return;
+            x.k=x.k.map(String).filter(k=>KEEP(k).length>=3&&all.includes(KEEP(k)));
+            if(x.k.length<2||dupEs(x,old.concat(fresh)))return;
+            fresh.push(x);
+          });
+          acc.push(...fresh.slice(0,need));
+        }
+      }catch(e1){
+        if(e1&&(e1.code==='not_granted'||e1.message==='NOAI'))throw e1;
+        lastErr=(e1&&(e1.message||e1.code))||'lỗi không rõ';if(!acc.length&&a===2)throw e1;
+      }
+    }
+    if(!acc.length)throw new Error(lastErr||'không soạn được câu mới nào không trùng ý — tài liệu có thể đã được khai thác gần hết');
+    if(isQ){
+      start=(doc.mcq||[]).length;
+      doc.mcq=(doc.mcq||[]).concat(balanceAndShuffleOptions(acc.slice(0,N)));
+    }else{
+      start=(doc.essay||[]).length;
+      doc.essay=(doc.essay||[]).concat(acc.slice(0,N));
+    }
+    await sd(doc,did);
+    const n=Math.min(acc.length,N);
+    MORE=null;
+    if(D===doc){if(isQ&&TAB==='quiz'){QF='all';QLV='all';QM='all';setQL();QI=Math.max(0,QL.indexOf(start))}rc()}
+    toast(`Đã thêm ${n} câu ${isQ?'trắc nghiệm':'tự luận'} mới, không trùng ý với các câu đã có`+(n<N?' (tài liệu gần như đã được khai thác hết nên chỉ soạn được '+n+' câu)':''));
+  }catch(e){
+    MORE=null;if(D===doc)rc();
+    toast((e&&(e.message==='NOAI'||e.code==='not_granted'))?'Chưa dùng được AI: hãy dán Gemini API Key ở ⚙️ Cài đặt cá nhân & AI rồi thử lại.':'Không soạn thêm được: '+((e&&(e.message||e.code))||'lỗi không rõ')+'. Bấm thử lại.');
+  }
+}
+
+/* ===== ĐÁNH DẤU SAO ĐỂ XEM LẠI ===== */
+const starMap=k=>{T.star=T.star||{};return T.star[k]||(T.star[k]={})};
+const starOn=(k,key)=>!!(T&&T.star&&T.star[k]&&T.star[k][key]);
+function starBtn(k,key,full){
+  const b=h('button',{class:'stb'+(starOn(k,key)?' on':''),title:'Đánh dấu để xem lại ở tab “Xem lại”','aria-label':'Đánh dấu câu hỏi'},starOn(k,key)?'★':'☆');
+  b.addEventListener('click',()=>{
+    if(VIEW!==ME)return;
+    const m=starMap(k);if(m[key])delete m[key];else m[key]=1;sv();
+    if(full){rc();return}
+    const on=!!m[key];b.className='stb'+(on?' on':'');b.textContent=on?'★':'☆';toast(on?'Đã đánh dấu — xem lại ở tab “Xem lại” › Đã đánh dấu':'Đã bỏ đánh dấu');
+  });
+  return b;
 }
 
 init();
