@@ -388,7 +388,7 @@ function login(){const a=$('#app');a.textContent='';ME=null;clearInterval(HB);co
   const form=h('div',{style:'display:none;margin-top:8px'},pw,msg,btn('Vào không gian',go));
   box.append(h('div',{class:'card',style:'margin:10px 0'},h('div',{class:'mem',onclick:()=>{form.style.display=form.style.display==='none'?'block':'none';pw.focus()}},avEl(p),h('div',{},h('b',{},p.n),h('br'),stEl(p))),form))});a.append(box)}
 async function enter(id){ME=id;P[id].on=true;P[id].seen=Date.now();await sp();HB=setInterval(async()=>{P[ME].seen=Date.now();sp();for(const k in P)if(k!==ME)P[k]=(await G('spaces/'+k))||P[k];const m=$('#mem');if(m)m.replaceWith(memCard())},30000);await view(id)}
-async function view(id){VIEW=id;D=null;T=null;CUR=null;TAB=id===ME?'study':'prog';if(id!==ME){const fresh=await G('spaces/'+id);if(fresh)P[id]=fresh}const d=P[id].docs||[];if(d.length)await openDoc(d[0].id);else render()}
+async function view(id){VIEW=id;D=null;T=null;CUR=null;TAB='study';if(id!==ME){const fresh=await G('spaces/'+id);if(fresh)P[id]=fresh}const d=P[id].docs||[];if(d.length)await openDoc(d[0].id);else render()}
 async function openDoc(id){CUR=id;D=await G(`spaces/${VIEW}/docs/${id}`);if(D){const Qd=await G(`spaces/${VIEW}/qs/${id}`);if(Qd)Object.assign(D,Qd)}T=Object.assign(dT(),await G(`spaces/${VIEW}/st/${id}`)||{});SEC=Math.min(T.cur||0,D&&D.secs&&D.secs.length?D.secs.length-1:0);setQL();render()}
 function sv(){if(VIEW!==ME)return;clearTimeout(svT);svT=setTimeout(()=>S(`spaces/${ME}/st/${CUR}`,T),500)}
 function render(){const a=$('#app');a.textContent='';if(!ME)return login();
@@ -415,10 +415,10 @@ function docCard(){const own=VIEW===ME,p=P[VIEW],c=h('div',{class:'card'},sh(I('
  if(own){const fi=h('input',{type:'file',accept:'.docx,.pdf',style:'display:none',onchange:()=>{const f=fi.files[0];fi.value='';if(f)nameDlg(f)}});c.append(fi,h('div',{style:'margin-top:8px'},btn('⬆ Tải lên Word / PDF',()=>fi.click())),h('p',{class:'mut'},BUSY))}return c}
 function qLevelOf(q){const m=String((q&&q.q)||'').match(/^\[(Thông hiểu|Phân tích|Vận dụng|So sánh)\]/i);return m?m[1].toLowerCase():''}
 function setQL(){const Q=(D&&D.mcq)||[];QL=Q.map((q,i)=>i).filter(i=>!(T&&T.bad&&T.bad[i])&&(QF==='all'||Q[i].s==QF)&&(QLV==='all'||qLevelOf(Q[i])===QLV)&&(QM==='all'||(T.q[i]!=null&&T.q[i]!==Q[i].a)));if(QI>=QL.length)QI=Math.max(0,QL.length-1)}
-function colC(){const c=h('div',{class:'col',id:'ctr'});if(TAB==='notes')TAB='study';if(!D){c.append(h('div',{class:'card'},h('div',{class:'ttl'},h('i',{},'▶'),'Bắt đầu'),h('p',{},VIEW===ME?'Hãy tải lên tài liệu Word hoặc PDF ở khung “Kho tài liệu” để bắt đầu ôn tập.':'Thành viên này chưa có tài liệu.')));return c}
- const own=VIEW===ME,tabs=own?[['study','📖 Ôn tập'],['quiz','📝 Trắc nghiệm'],['essay','✍️ Tự luận'],['review','📋 Xem lại'],['hl','🖍 Highlight']]:[['prog','📊 Tiến độ']];
- const bd=h('div',{});({study:tStudy,quiz:tQuiz,essay:tEssay,review:tReview,hl:tHl,prog:tProg})[TAB](bd);
- c.append(h('div',{class:'card'},h('div',{class:'tabs'},tabs.map(t=>h('button',{class:'tab'+(TAB===t[0]?' a':''),onclick:()=>{TAB=t[0];rc()}},t[1]))),heroEl(),own&&D.gst&&h('div',{class:'hint',style:'margin-bottom:10px'},D.gst),own&&!BUSY&&!!(D.mcq&&D.mcq.length)&&D.qVer!==Q_VER&&h('div',{class:'hint',style:'margin-bottom:10px'},h('b',{},'⚠ Bộ đề này tạo bằng phiên bản cũ: chưa có “căn cứ nguyên văn” và chưa qua kiểm chứng. '),'Nên soạn lại để đảm bảo đúng nội dung tài liệu. ',btn('✨ Soạn lại & kiểm chứng đề',()=>ask('Soạn lại toàn bộ đề trắc nghiệm? Kết quả làm bài cũ của tài liệu này sẽ bị xóa (chỉ khi đề mới tạo thành công).',()=>regenDoc('all')))),bd));return c}
+function colC(){const c=h('div',{class:'col',id:'ctr'});if(TAB==='notes'&&VIEW===ME)TAB='study';if(!D){c.append(h('div',{class:'card'},h('div',{class:'ttl'},h('i',{},'▶'),'Bắt đầu'),h('p',{},VIEW===ME?'Hãy tải lên tài liệu Word hoặc PDF ở khung “Kho tài liệu” để bắt đầu ôn tập.':'Thành viên này chưa có tài liệu.')));return c}
+ const own=VIEW===ME,tabs=own?[['study','📖 Ôn tập'],['quiz','📝 Trắc nghiệm'],['essay','✍️ Tự luận'],['review','📋 Xem lại'],['hl','🖍 Highlight']]:[['study','📖 Ôn tập'],['quiz','📝 Trắc nghiệm'],['essay','✍️ Tự luận'],['review','📋 Xem lại'],['hl','🖍 Highlight'],['notes','🗒 Ghi chú'],['prog','📊 Tiến độ']];
+ const bd=h('div',{});({notes:tNotes,study:tStudy,quiz:tQuiz,essay:tEssay,review:tReview,hl:tHl,prog:tProg})[TAB](bd);
+ c.append(h('div',{class:'card'},roBanner(),h('div',{class:'tabs'},tabs.map(t=>h('button',{class:'tab'+(TAB===t[0]?' a':''),onclick:()=>{TAB=t[0];rc()}},t[1]))),heroEl(),own&&D.gst&&h('div',{class:'hint',style:'margin-bottom:10px'},D.gst),own&&!BUSY&&!!(D.mcq&&D.mcq.length)&&D.qVer!==Q_VER&&h('div',{class:'hint',style:'margin-bottom:10px'},h('b',{},'⚠ Bộ đề này tạo bằng phiên bản cũ: chưa có “căn cứ nguyên văn” và chưa qua kiểm chứng. '),'Nên soạn lại để đảm bảo đúng nội dung tài liệu. ',btn('✨ Soạn lại & kiểm chứng đề',()=>ask('Soạn lại toàn bộ đề trắc nghiệm? Kết quả làm bài cũ của tài liệu này sẽ bị xóa (chỉ khi đề mới tạo thành công).',()=>regenDoc('all')))),bd));return c}
 const sh=(ic,eb,t,pl)=>h('div',{class:'sh'},h('div',{class:'ic'},ic),h('div',{},h('div',{class:'eyebrow'},eb),h('h3',{},t)),pl&&h('span',{class:'pill'},pl));
 function discScene(){const on=window.__arm?' on':'';return h('div',{class:'pcv'},h('div',{class:'vin'},h('div',{class:'vd'},h('div',{class:'vl'},h('s',{class:'t'},'✦'),h('s',{class:'b'},'✦'),h('i',{class:'vm'}))),h('div',{class:'vs'})),h('div',{class:'trest'}),h('div',{class:'tt'},h('div',{class:'ta'+on},h('div',{class:'tbar'}),h('div',{class:'tw'}),h('div',{class:'ths'})),h('div',{class:'tbase'})),h('div',{class:'led'+on}))}
 function heroEl(){const n=D.secs.length,own=VIEW===ME,go=i=>()=>{SEC=(i+n)%n;T.cur=SEC;sv();rc()},cb=(l,f,c,t)=>h('button',{class:'cb'+(c||''),onclick:f,title:t||null,'aria-label':t||null},l),pad=i=>String(i).padStart(3,'0');
@@ -435,13 +435,13 @@ function heroEl(){const n=D.secs.length,own=VIEW===ME,go=i=>()=>{SEC=(i+n)%n;T.c
 const rc=()=>{const sx=window.scrollX,sy=window.scrollY,ctr=$('#ctr');if(ctr)ctr.replaceWith(colC());rt();window.scrollTo(sx,sy);requestAnimationFrame(()=>window.scrollTo(sx,sy))},rt=()=>{const nn=$('#nts');if(nn&&nn.dataset.k!==nKey())nn.replaceWith(notesCard());const t=$('#trk');if(t){const o=t.querySelector('.toc'),st=o?o.scrollTop:0,n=trk();t.replaceWith(n);tocFix(st)}};
 function tocFix(st){const nt=$('#trk .toc');if(!nt)return;if(st!=null)nt.scrollTop=st;const cu=nt.querySelector('.cur');if(cu&&(cu.offsetTop<nt.scrollTop||cu.offsetTop+cu.offsetHeight>nt.scrollTop+nt.clientHeight))nt.scrollTop=Math.max(0,cu.offsetTop-nt.clientHeight/3)}
 function trk(){const c=h('div',{class:'card',id:'trk'}),pad=i=>String(i+1).padStart(3,'0');if(!D)return c.append(sh(I('disc'),'Complete tracklist','Mục lục')),c;
- const n=D.secs.length,Q=D.mcq||[],tc=h('div',{class:'toc'}),path=[],go=i=>()=>{SEC=i;T.cur=i;TAB=VIEW===ME?'study':'prog';sv();rc()};
+ const n=D.secs.length,Q=D.mcq||[],tc=h('div',{class:'toc'}),path=[],go=i=>()=>{SEC=i;T.cur=i;TAB='study';sv();rc()};
  D.secs.forEach((s,i)=>{const anc=String(s.pa||'').split(' › ').filter(Boolean);
   anc.forEach((a,k)=>{if(path[k]!==a){path.length=k;path[k]=a;tc.append(h('button',{class:'tg d'+Math.min(k,4),title:(k===0?'Tiêu đề chính':'Tiêu đề phụ '+k)+': '+a,onclick:go(i)},h('span',{class:'tx2'},a)))}});
   path.length=anc.length;path[anc.length]=s.t;
   tc.append(h('button',{class:'tr d'+Math.min(anc.length,4)+(i===SEC?' cur':''),title:lvn(s)+': '+s.t,onclick:go(i)},h('span',{class:'tn2'},pad(i)),h('span',{class:'tx2'},s.t)))});
  c.append(sh(I('disc'),'Complete tracklist','Mục lục',String(n).padStart(3,'0')+' tracks'),h('div',{class:'dh'},h('div',{},h('div',{class:'eyebrow w'},'Original album'),h('b',{},'Main disc · Ôn tập')),h('span',{class:'rng'},'[001-'+String(n).padStart(3,'0')+']')),tc);
- if(Q.length){const w2=h('div',{class:'chips'});Q.forEach((q,i)=>w2.append(h('button',{class:'chip'+(T.q[i]==null?'':T.q[i]===q.a?' k':' w'),onclick:()=>{if(VIEW!==ME)return;TAB='quiz';QF='all';QLV='all';QM='all';setQL();QI=i;rc()}},pad(i))));c.append(h('div',{class:'dh b'},h('div',{},h('div',{class:'eyebrow w'},'Additional album'),h('b',{},'Bonus disc · Đề thi thử')),h('span',{class:'rng'},'[001-'+pad(Q.length-1)+']')),h('div',{class:'db'},w2))}
+ if(Q.length){const w2=h('div',{class:'chips'});Q.forEach((q,i)=>w2.append(h('button',{class:'chip'+(T.q[i]==null?'':T.q[i]===q.a?' k':' w'),onclick:()=>{TAB='quiz';QF='all';QLV='all';QM='all';setQL();QI=i;rc()}},pad(i))));c.append(h('div',{class:'dh b'},h('div',{},h('div',{class:'eyebrow w'},'Additional album'),h('b',{},'Bonus disc · Đề thi thử')),h('span',{class:'rng'},'[001-'+pad(Q.length-1)+']')),h('div',{class:'db'},w2))}
  return c.append(h('p',{class:'mut',style:'text-align:center'},'Bước hiện tại: '+pad(SEC))),c}
 let HLDONE=new Set();
 const FMB={b:1,i:2,u:4,s:8,p:16,q:32,a:64},IMGC={};
@@ -480,26 +480,26 @@ const dep=s=>String(s.pa||'').split(' › ').filter(Boolean).length;
 function bks(sec){const o=[];sec.b.forEach(b=>{if(b[0]==='t'&&b[4]&&b[4].r)String(b[1]).split('\n').forEach(l=>o.push(['p',l,b[2]]));else if(b[0]!=='i')o.push(b)});return o}
 const lvn=s=>dep(s)===0?'Tiêu đề chính':'Tiêu đề phụ '+dep(s);
 function renderQText(txt){const m=String(txt||'').match(/^\[(Thông hiểu|Phân tích|Vận dụng|So sánh|Nhận biết)\]\s*(.*)$/i);if(!m)return[txt];return[h('span',{class:'lv-tag'},m[1]),m[2]]}
-function tStudy(w){const s=D.secs[SEC],st=(D.study||[])[SEC],lv=T.hint[SEC]||0;
+function tStudyO(w){const s=D.secs[SEC],st=(D.study||[])[SEC],lv=T.hint[SEC]||0;
  w.append(h('div',{class:'row',style:'justify-content:space-between'},h('div',{class:'row'},btn(PEN?'🖍 Bút: BẬT':'🖍 Bút: tắt',()=>{PEN=!PEN;rc()},PEN?'':'g'),hlSw(HC(),i=>{T.hc=i;sv();rc()}),h('span',{class:'mut'},'Bôi đen chữ để highlight · bấm vào chữ đã tô để đổi màu / xóa.')),h('div',{class:'row'},T.hl.some(y=>y.s===SEC)?btn('🗑 Xóa highlight bước này',()=>{T.hl=T.hl.filter(y=>y.s!==SEC);sv();rc()},'g'):null,btn('🔄 Tạo lại ôn tập',()=>regenDoc('study'),'g'))),h('div',{class:'lab',style:'margin-top:8px'},lvn(s)+(s.pa?' · '+s.pa:'')),h('h2',{class:'st'},s.t));
  const rd=h('div',{class:'rd'});HLDONE=new Set();s.b.forEach((b,bi)=>rd.append(blk(b,SEC,bi)));w.append(rd);
- if(!st){w.append(h('p',{class:'mut'},'Chưa có nội dung ôn tập từng bước.'),btn('✨ Tạo nội dung ôn tập Đại học',()=>gen('study')));}
+ if(!st){w.append(h('p',{class:'mut'},'Chưa có nội dung ôn tập từng bước.'),...(VIEW===ME?[btn('✨ Tạo nội dung ôn tập Đại học',()=>gen('study'))]:[]));}
  else{const sx=h('div',{class:'step'});if(st.sum)sx.append(h('div',{class:'hint'},h('b',{},'Khái niệm cốt lõi & Mục tiêu nhận thức: '),st.sum));
   const hs=[st.h&&st.h[0],st.h&&st.h[1],st.c];['Gợi ý tư duy 1 (Khái niệm cốt lõi)','Gợi ý tư duy 2 (Mục tiêu nhận thức & Cơ chế)','Tổng kết / Chốt ý ôn thi'].forEach((l,i)=>{if(i<lv&&hs[i])sx.append(h('div',{class:'hint'},h('b',{},l+': '),hs[i]))});
   if(lv<3)sx.append(btn(['Mở Gợi ý tư duy 1','Mở Gợi ý tư duy 2','Xem chốt ý ôn thi'][lv],()=>{T.hint[SEC]=lv+1;sv();rc()},'g'));
   w.append(sx)}
  w.append(h('div',{class:'row',style:'margin-top:12px;justify-content:space-between'},btn('‹ Bước trước',()=>{if(SEC>0){SEC--;T.cur=SEC;sv();rc()}},'g'),h('span',{class:'mut'},(SEC+1)+' / '+D.secs.length),btn('Bước sau ›',()=>{if(SEC<D.secs.length-1){SEC++;T.cur=SEC;sv();rc()}},'g')))}
-function tQuiz(w){const Q=D.mcq||[];if(!Q.length){w.append(h('p',{class:'mut'},D.gst||'Chưa có bộ đề trắc nghiệm ôn thi cuối kỳ.'),btn('✨ Tạo bộ đề ôn thi (có kiểm chứng căn cứ)',()=>gen('mcq')));return}
+function tQuiz(w){const Q=D.mcq||[];if(!Q.length){w.append(h('p',{class:'mut'},D.gst||'Chưa có bộ đề trắc nghiệm ôn thi cuối kỳ.'),...(VIEW===ME?[btn('✨ Tạo bộ đề ôn thi (có kiểm chứng căn cứ)',()=>gen('mcq'))]:[]));return}
  const sel=h('select',{onchange:()=>{QF=sel.value;QI=0;setQL();rc()}},h('option',{value:'all'},'Tất cả chuyên đề / tiêu đề'),D.secs.map((s,i)=>h('option',{value:i,selected:String(QF)===String(i)},'\u00A0\u00A0'.repeat(Math.min(dep(s),4))+(i+1)+'. '+s.t)));
  const lvs=[['all','Tất cả mức độ nhận thức'],['thông hiểu','[Thông hiểu] Khái niệm cốt lõi'],['phân tích','[Phân tích] Mục tiêu nhận thức & Cơ chế'],['vận dụng','[Vận dụng] Tình huống & Ví dụ thực tế'],['so sánh','[So sánh] Đối chiếu phạm trù']];
  const selLv=h('select',{onchange:()=>{QLV=selLv.value;QI=0;setQL();rc()}},lvs.map(([v,lb])=>h('option',{value:v,selected:QLV===v},lb)));
  const live=Q.map((q,i)=>i).filter(i=>!(T.bad&&T.bad[i])),nb=Q.length-live.length,done=live.filter(i=>T.q[i]!=null),ok=live.filter(i=>T.q[i]===Q[i].a),wr=live.filter(i=>T.q[i]!=null&&T.q[i]!==Q[i].a).length;
- w.append(h('div',{class:'q-filters'},sel,selLv),h('div',{class:'row',style:'margin:8px 0'},btn('Tất cả câu',()=>{QM='all';QI=0;setQL();rc()},QM==='all'?'':'g'),btn('Ôn lại câu sai ('+wr+')',()=>{QM='wrong';QI=0;setQL();rc()},QM==='wrong'?'':'g'),btn('Làm lại từ đầu',()=>ask('Xóa toàn bộ kết quả trắc nghiệm hiện tại?',()=>{T.q={};T.qh={};sv();QI=0;setQL();rc()}),'g'),btn('🔄 Tạo lại đề thi mới',()=>ask('Tổng hợp lại bộ câu hỏi trắc nghiệm mới từ khái niệm cốt lõi của tài liệu này?',()=>regenDoc('mcq')),'g')),
-  h('div',{class:'mut'},`Đã làm ${done.length}/${live.length} · Đúng ${ok.length} · Điểm ${done.length?Math.round(ok.length/live.length*100):0}%`),h('div',{class:'bar'},h('b',{style:'width:'+(live.length?ok.length/live.length*100:0)+'%'})),nb?h('div',{class:'row',style:'margin-top:6px'},btn('↩ Hiện lại '+nb+' câu đã ẩn',()=>{T.bad={};sv();setQL();rc()},'g')):null);
+ w.append(h('div',{class:'q-filters'},sel,selLv),h('div',{class:'row',style:'margin:8px 0'},btn('Tất cả câu',()=>{QM='all';QI=0;setQL();rc()},QM==='all'?'':'g'),btn('Ôn lại câu sai ('+wr+')',()=>{QM='wrong';QI=0;setQL();rc()},QM==='wrong'?'':'g'),VIEW===ME&&btn('Làm lại từ đầu',()=>ask('Xóa toàn bộ kết quả trắc nghiệm hiện tại?',()=>{T.q={};T.qh={};sv();QI=0;setQL();rc()}),'g'),VIEW===ME&&btn('🔄 Tạo lại đề thi mới',()=>ask('Tổng hợp lại bộ câu hỏi trắc nghiệm mới từ khái niệm cốt lõi của tài liệu này?',()=>regenDoc('mcq')),'g')),
+  h('div',{class:'mut'},`Đã làm ${done.length}/${live.length} · Đúng ${ok.length} · Điểm ${done.length?Math.round(ok.length/live.length*100):0}%`),h('div',{class:'bar'},h('b',{style:'width:'+(live.length?ok.length/live.length*100:0)+'%'})),(nb&&VIEW===ME)?h('div',{class:'row',style:'margin-top:6px'},btn('↩ Hiện lại '+nb+' câu đã ẩn',()=>{T.bad={};sv();setQL();rc()},'g')):null);
  if(!QL.length){w.append(h('p',{},QM==='wrong'?'🎉 Không có câu sai nào để ôn lại.':'Không có câu hỏi phù hợp với bộ lọc hiện tại.'));return}
  w.append(h('div',{class:'chips',style:'margin-top:8px'},QL.map((i,n)=>h('button',{class:'chip'+(T.q[i]==null?'':T.q[i]===Q[i].a?' k':' w')+(n===QI?' c':''),onclick:()=>{QI=n;rc()}},n+1))));
  const i=QL[QI],q=Q[i],an=T.q[i];
- w.append(h('div',{class:'q'},starBtn('m',i),h('div',{class:'lab'},'Câu '+(QI+1)+'/'+QL.length+' · '+((D.secs[q.s]||{}).t||'')),h('b',{},renderQText(q.q)),q.o.map((o,oi)=>h('button',{class:'op'+(an!=null?(oi===q.a?' ok':oi===an?' no':''):''),onclick:()=>{if(an!=null)return;T.q[i]=oi;sv();rc()}},o)),an==null&&h('div',{},btn('💡 Gợi ý tư duy',()=>{T.qh[i]=1;rc()},'g'),T.qh[i]&&h('div',{class:'hint'},q.h||'Hãy liên hệ bản chất khái niệm cốt lõi và mục tiêu nhận thức luận trong chuyên đề tương ứng.')),an!=null&&h('div',{class:'fb'},h('b',{},an===q.a?'✅ Chính xác. ':'❌ Chưa chính xác. '),q.e,srcEl(q),q.u&&h('div',{class:'mut'},'⚠ Câu này chưa qua bước kiểm tra chéo đáp án — hãy đối chiếu với căn cứ.'),h('div',{style:'margin-top:6px'},btn('🚩 Câu này sai/mơ hồ — ẩn khỏi đề',()=>{T.bad=T.bad||{};T.bad[i]=1;sv();setQL();rc()},'g')),an!==q.a&&h('div',{style:'margin-top:6px'},btn('Thử lại câu này',()=>{delete T.q[i];sv();rc()},'g')))),
+ w.append(h('div',{class:'q'},starBtn('m',i),h('div',{class:'lab'},'Câu '+(QI+1)+'/'+QL.length+' · '+((D.secs[q.s]||{}).t||'')),h('b',{},renderQText(q.q)),q.o.map((o,oi)=>h('button',{class:'op'+(an!=null||VIEW!==ME?(oi===q.a?' ok':oi===an?' no':''):''),onclick:()=>{if(an!=null||VIEW!==ME)return;T.q[i]=oi;sv();rc()}},o)),an==null&&VIEW===ME&&h('div',{},btn('💡 Gợi ý tư duy',()=>{T.qh[i]=1;rc()},'g'),T.qh[i]&&h('div',{class:'hint'},q.h||'Hãy liên hệ bản chất khái niệm cốt lõi và mục tiêu nhận thức luận trong chuyên đề tương ứng.')),(an!=null||VIEW!==ME)&&h('div',{class:'fb'},h('b',{},an==null?P[VIEW].n+' chưa làm câu này. ':an===q.a?'✅ Chính xác. ':'❌ Chưa chính xác. '),q.e,srcEl(q),q.u&&h('div',{class:'mut'},'⚠ Câu này chưa qua bước kiểm tra chéo đáp án — hãy đối chiếu với căn cứ.'),VIEW===ME&&h('div',{style:'margin-top:6px'},btn('🚩 Câu này sai/mơ hồ — ẩn khỏi đề',()=>{T.bad=T.bad||{};T.bad[i]=1;sv();setQL();rc()},'g')),an!==q.a&&VIEW===ME&&an!=null&&h('div',{style:'margin-top:6px'},btn('Thử lại câu này',()=>{delete T.q[i];sv();rc()},'g')))),
   h('div',{class:'row',style:'justify-content:space-between'},btn('‹ Câu trước',()=>{if(QI>0){QI--;rc()}},'g'),btn('Câu tiếp ›',()=>{if(QI<QL.length-1){QI++;rc()}},'g')));
  if(live.length&&done.length===live.length)w.append(h('div',{class:'hint'},h('b',{},'🏁 Tổng kết đề thi thử: '),`${ok.length}/${live.length} câu đúng (${Math.round(ok.length/live.length*100)}%).`+(wr?' Hãy bấm “Ôn lại câu sai” để củng cố kiến thức.':' Xuất sắc!')));
  if(VIEW===ME&&live.length&&done.length===live.length)w.append(moreBox('mcq','➕ Bạn đã làm hết lượt này. Muốn làm thêm?'))
@@ -540,7 +540,7 @@ function essayResult(g,q){
     g.fb&&h('div',{class:'hint'},h('b',{},'Nhận xét: '),g.fb),g.note&&h('div',{class:'mut'},g.note),
     h('div',{class:'hint'},h('b',{},'Định hướng đáp án chuẩn: '),q.m));
 }
-function tEssay(w){w.append(h('div',{class:'row',style:'justify-content:space-between'},h('label',{class:'row'},h('input',{type:'checkbox',style:'width:auto',checked:T.eOn,onchange:e=>{T.eOn=e.target.checked;sv();if(T.eOn&&!D.essay)gen('essay');else rc()}}),'Luyện đề tự luận cuối kỳ cho tài liệu này'),T.eOn&&D.essay&&btn('🔄 Tạo lại đề tự luận',()=>regenDoc('essay'),'g')));
+function tEssay(w){if(VIEW!==ME)return tEssayRO(w);w.append(h('div',{class:'row',style:'justify-content:space-between'},h('label',{class:'row'},h('input',{type:'checkbox',style:'width:auto',checked:T.eOn,onchange:e=>{T.eOn=e.target.checked;sv();if(T.eOn&&!D.essay)gen('essay');else rc()}}),'Luyện đề tự luận cuối kỳ cho tài liệu này'),T.eOn&&D.essay&&btn('🔄 Tạo lại đề tự luận',()=>regenDoc('essay'),'g')));
  if(!T.eOn)return;if(!D.essay){w.append(h('p',{class:'mut'},D.gst||''),btn('✨ Tạo câu hỏi tự luận Đại học',()=>gen('essay')));return}
  w.append(h('p',{class:'mut'},'Chấm theo từ khóa (60%) và chất lượng ý nghĩa so với tài liệu/đáp án mẫu (40%). Diễn đạt khác, từ đồng nghĩa vẫn được chấp nhận; ý sai bị trừ điểm. Điểm mang tính tham khảo — hãy tự đối chiếu đáp án mẫu. Xem lại mọi bài ở tab “📋 Xem lại”.'));
  D.essay.forEach((q,i)=>{const r=T.es[i]||{},ta=h('textarea',{rows:5,placeholder:'Trình bày luận điểm phân tích khái niệm, cơ chế và dẫn chứng theo tài liệu…'});ta.value=r.a||'';const out=h('div',{class:'fb'});
@@ -555,7 +555,7 @@ function tEssay(w){w.append(h('div',{class:'row',style:'justify-content:space-be
   if(VIEW===ME&&D.essay.length&&D.essay.every((q,i)=>T.es[i]&&T.es[i].g))w.append(moreBox('essay','➕ Bạn đã chấm hết các câu tự luận. Muốn làm thêm?'))}
 /* ===== XEM LẠI TẤT CẢ BÀI ĐÃ LÀM ===== */
 let RV='mcq',RF='all';
-function revOpts(q,an){return q.o.map((o,oi)=>h('div',{class:'op'+(oi===q.a?' ok':an===oi?' no':''),style:'cursor:default'},o+(oi===q.a?(an===oi?'  ✔ Bạn chọn đúng':'  ✔ Đáp án đúng'):an===oi?'  ✘ Bạn chọn':'')))}
+function revOpts(q,an){return q.o.map((o,oi)=>h('div',{class:'op'+(oi===q.a?' ok':an===oi?' no':''),style:'cursor:default'},o+(oi===q.a?(an===oi?'  ✔ '+WHOC()+' chọn đúng':'  ✔ Đáp án đúng'):an===oi?'  ✘ '+WHOC()+' chọn':'')))}
 function tReview(w){
   const Q=D.mcq||[],bad=i=>!!(T.bad&&T.bad[i]),live=Q.map((q,i)=>i).filter(i=>!bad(i)),done=live.filter(i=>T.q[i]!=null),okn=done.filter(i=>T.q[i]===Q[i].a).length;
   const ES=D.essay||[],eg=ES.filter((q,i)=>T.es[i]&&T.es[i].g),av=eg.length?Math.round(eg.reduce((a,q)=>a+T.es[ES.indexOf(q)].g.s,0)/eg.length):null;
@@ -572,21 +572,21 @@ function tReview(w){
     const tag={hidden:'🚩 Đã ẩn',todo:'Chưa làm',right:'✅ Đúng',wrong:'❌ Sai'}[st];
     list.append(h('div',{class:'q'},starBtn('m',i,1),h('div',{class:'lab'},`Câu ${i+1} · ${(D.secs[q.s]||{}).t||''} · ${tag}`),h('b',{},renderQText(q.q)),revOpts(q,an),
       h('details',{},h('summary',{},'Giải thích & căn cứ'),h('div',{class:'fb'},q.e,srcEl(q),q.u&&h('div',{class:'mut'},'⚠ Câu này chưa qua bước kiểm tra chéo đáp án.'))),
-      h('div',{class:'row',style:'margin-top:6px'},btn('Đến câu này',()=>{TAB='quiz';QF='all';QLV='all';QM='all';if(T.bad&&T.bad[i]){delete T.bad[i];sv()}setQL();QI=Math.max(0,QL.indexOf(i));rc()},'g'),an!=null&&!hid&&btn('Làm lại câu này',()=>{delete T.q[i];sv();rc()},'g'),hid&&btn('Hiện lại câu này',()=>{delete T.bad[i];sv();rc()},'g'))))});
+      VIEW===ME&&h('div',{class:'row',style:'margin-top:6px'},btn('Đến câu này',()=>{TAB='quiz';QF='all';QLV='all';QM='all';if(T.bad&&T.bad[i]){delete T.bad[i];sv()}setQL();QI=Math.max(0,QL.indexOf(i));rc()},'g'),an!=null&&!hid&&btn('Làm lại câu này',()=>{delete T.q[i];sv();rc()},'g'),hid&&btn('Hiện lại câu này',()=>{delete T.bad[i];sv();rc()},'g'))))});
   else ES.forEach((q,i)=>{const r=T.es[i],st=r&&r.g?'graded':'todo';if(RF==='star'){if(!starOn('e',i))return}else if(RF!=='all'&&RF!==st)return;n++;
     list.append(h('div',{class:'q'},starBtn('e',i,1),h('div',{class:'lab'},`Câu tự luận ${i+1} · ${r&&r.g?'Điểm '+r.g.s+'/100'+(r.t?' · '+fmt(r.t):''):'Chưa làm'}`),h('b',{},q.q),
-      r&&r.a?h('div',{class:'hint',style:'white-space:pre-wrap'},h('b',{},'Bài làm của bạn: '),r.a):h('p',{class:'mut'},'Bạn chưa làm câu này.'),
+      r&&r.a?h('div',{class:'hint',style:'white-space:pre-wrap'},h('b',{},'Bài làm của '+WHO()+': '),r.a):h('p',{class:'mut'},WHOC()+' chưa làm câu này.'),
       r&&r.g?h('div',{class:'fb'},essayResult(r.g,q)):h('details',{},h('summary',{},'Xem định hướng đáp án'),h('div',{class:'hint'},q.m)),
       r&&r.hist&&r.hist.length?h('details',{},h('summary',{},'Các lần làm trước ('+r.hist.length+')'),r.hist.slice().reverse().map(x=>h('div',{class:'hint',style:'white-space:pre-wrap'},h('b',{},x.s+'/100'+(x.t?' · '+fmt(x.t):'')+': '),x.a))):null,
-      h('div',{class:'row',style:'margin-top:6px'},btn(r&&r.g?'Làm lại / sửa bài':'Làm câu này',()=>{T.eOn=true;sv();TAB='essay';rc()},'g'))))});
+      VIEW===ME&&h('div',{class:'row',style:'margin-top:6px'},btn(r&&r.g?'Làm lại / sửa bài':'Làm câu này',()=>{T.eOn=true;sv();TAB='essay';rc()},'g'))))});
   w.append(list);
   if(!n)w.append(h('p',{class:'mut'},RV==='es'&&!ES.length?'Chưa có đề tự luận — bật “Luyện đề tự luận” ở tab Tự luận.':'Không có mục nào phù hợp bộ lọc này.'));
 }
 let HLALL=false;
 function tHl(w){w.append(h('div',{class:'ttl'},h('i',{},'🖍'),'Nội dung đã highlight'));
   if(!T.hl.length)w.append(h('p',{class:'mut'},'Chưa có highlight nào.'));
-  else w.append(h('div',{style:'margin-bottom:10px'},btn(HLALL?'Bấm lại để xóa TẤT CẢ':'🗑 Xóa tất cả highlight',()=>{if(HLALL){HLALL=false;T.hl=[];sv();rc()}else{HLALL=true;rc();setTimeout(()=>{HLALL=false;if(TAB==='hl')rc()},4000)}},'g')));
-  T.hl.forEach(x=>w.append(h('div',{class:'hint'},h('div',{class:'mut'},'Bước '+(x.s+1)+': '+((D.secs[x.s]||{}).t||'')),h('mark',{class:'hc'+(x.c||0)},x.t),h('div',{class:'row',style:'margin-top:8px'},hlSw(x.c||0,c=>{x.c=c;sv();rc()}),btn('Xóa',()=>{T.hl=T.hl.filter(y=>y.id!==x.id);sv();rc()},'g')))))}
+  else if(VIEW===ME)w.append(h('div',{style:'margin-bottom:10px'},btn(HLALL?'Bấm lại để xóa TẤT CẢ':'🗑 Xóa tất cả highlight',()=>{if(HLALL){HLALL=false;T.hl=[];sv();rc()}else{HLALL=true;rc();setTimeout(()=>{HLALL=false;if(TAB==='hl')rc()},4000)}},'g')));
+  T.hl.forEach(x=>w.append(h('div',{class:'hint'},h('div',{class:'mut'},'Bước '+(x.s+1)+': '+((D.secs[x.s]||{}).t||'')),h('mark',{class:'hc'+(x.c||0)},x.t),(VIEW===ME?h('div',{class:'row',style:'margin-top:8px'},hlSw(x.c||0,c=>{x.c=c;sv();rc()}),btn('Xóa',()=>{T.hl=T.hl.filter(y=>y.id!==x.id);sv();rc()},'g')):h('div',{class:'row',style:'margin-top:8px'},btn('Xem trong bài',()=>{SEC=x.s;T.cur=x.s;TAB='study';rc()},'g'))))))}
 function tProg(w){const Q0=D.mcq||[],Q=Q0.filter((q,i)=>!(T.bad&&T.bad[i])),ok=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]===q.a).length,dn=Q0.filter((q,i)=>!(T.bad&&T.bad[i])&&T.q[i]!=null).length,es=Object.values(T.es).filter(x=>x.g),av=es.length?Math.round(es.reduce((a,x)=>a+x.g.s,0)/es.length):null;
  w.append(h('p',{},'📝 Trắc nghiệm: làm '+dn+'/'+Q.length+', đúng '+ok),h('div',{class:'bar'},h('b',{style:'width:'+(Q.length?ok/Q.length*100:0)+'%'})),h('p',{},'✍️ Tự luận: '+(av==null?'chưa làm':es.length+' câu, trung bình '+av+'/100')),h('p',{},'🗒 Ghi chú: '+Object.values(T.notes).filter(Boolean).length+' bước · 🖍 Highlight: '+T.hl.length),h('div',{style:'margin-top:10px'},btn('↻ Cập nhật tiến độ mới nhất',async()=>{const fresh=await G('spaces/'+VIEW);if(fresh)P[VIEW]=fresh;if(CUR)await openDoc(CUR);else render();toast('Đã cập nhật tiến độ')} ,'g')))}
 document.addEventListener('mouseup',hlCap);document.addEventListener('touchend',()=>setTimeout(hlCap,50));
@@ -1119,7 +1119,7 @@ function localStudy(doc){
   });
 }
 async function regenDoc(w,silent){return gen(w,silent)}
-async function gen(w,silent){
+async function gen(w,silent){if(VIEW!==ME)return;
   if(BUSY.startsWith('Đang'))return;
   const doc=D,did=CUR;if(!doc||!did)return;
   const ui=()=>{if(D===doc){setQL();rc()}};
@@ -1249,7 +1249,7 @@ function moreBox(kind,title){
   b.disabled=!!MORE;
   return h('div',{class:'hint',style:'margin-top:10px'},h('b',{},title),h('div',{class:'mut',style:'margin:4px 0 8px'},'Mỗi lần thêm khoảng 10 câu, soạn từ các phần tài liệu bạn được hỏi ít nhất; mọi câu trùng ý với những câu đã có sẽ bị loại.'),b);
 }
-async function moreQ(kind){
+async function moreQ(kind){if(VIEW!==ME)return;
   if(MORE||String(BUSY).startsWith('Đang')||VIEW!==ME)return;
   const doc=D,did=CUR;if(!doc||!did)return;
   const N=10,isQ=kind==='mcq',upd=m=>{MORE.m=m;if(D===doc)rc()};
@@ -1363,6 +1363,24 @@ function notesCard(){
   ta.addEventListener('input',()=>{T.notes[sec]=ta.value;sv()});
   return h('div',{class:'card',id:'nts','data-k':nKey()},sh(I('note'),'Notes','Ghi chú'),h('div',{class:'lab',style:'margin:4px 0'},'Bước '+(sec+1)+' · '+(s.t||'')),ta,h('div',{class:'mut',style:'margin-top:4px'},'Tự động lưu · mỗi bước có một ghi chú riêng.'));
 }
+
+/* ===== CHẾ ĐỘ XEM KHÔNG GIAN THÀNH VIÊN KHÁC (chỉ xem, không thao tác) ===== */
+const WHO=()=>VIEW===ME?'bạn':(P[VIEW]&&P[VIEW].n)||'thành viên',WHOC=()=>VIEW===ME?'Bạn':WHO();
+async function roRefresh(){const fresh=await G('spaces/'+VIEW);if(fresh)P[VIEW]=fresh;if(CUR)await openDoc(CUR);else render();toast('Đã cập nhật nội dung mới nhất')}
+function roBanner(){if(VIEW===ME||!D)return null;return h('div',{class:'hint',style:'margin-bottom:10px'},h('div',{class:'row',style:'justify-content:space-between'},h('div',{style:'min-width:0'},h('b',{},'👁 Chế độ chỉ xem · '+WHO()),h('div',{class:'mut'},'Bạn đang xem nội dung học của thành viên này — không thể thao tác hay chỉnh sửa. Họ đang ở bước '+((T&&T.cur||0)+1)+'/'+D.secs.length+'.')),h('div',{class:'row'},btn('↻ Làm mới',roRefresh,'g'),btn('← Về không gian của tôi',()=>view(ME),'g'))))}
+function tStudy(w){if(VIEW===ME)return tStudyO(w);const tmp=h('div',{}),o=T.hint[SEC];T.hint[SEC]=3;try{tStudyO(tmp)}finally{if(o==null)delete T.hint[SEC];else T.hint[SEC]=o}
+  if(tmp.firstElementChild)tmp.firstElementChild.remove();const nt=T.notes&&String(T.notes[SEC]||'').trim(),ch=[...tmp.childNodes];
+  if(nt)ch.splice(Math.max(0,ch.length-1),0,h('div',{class:'hint',style:'margin-top:12px'},h('b',{},'🗒 Ghi chú của '+WHO()+' cho bước này'),h('div',{style:'white-space:pre-wrap;margin-top:4px'},nt)));
+  ch.forEach(x=>w.append(x))}
+function tEssayRO(w){const ES=D.essay||[];w.append(h('div',{class:'ttl'},h('i',{},'✍️'),'Bài tự luận của '+WHO()));
+  if(!ES.length){w.append(h('p',{class:'mut'},'Thành viên này chưa có đề tự luận.'));return}
+  ES.forEach((q,i)=>{const r=T.es[i];w.append(h('div',{class:'q'},starBtn('e',i),h('div',{class:'lab'},`Câu tự luận ${i+1} · ${r&&r.g?'Điểm '+r.g.s+'/100'+(r.t?' · '+fmt(r.t):''):'Chưa làm'}`),h('b',{},q.q),
+    r&&r.a?h('div',{class:'hint',style:'white-space:pre-wrap'},h('b',{},'Bài làm: '),r.a):h('p',{class:'mut'},'Chưa làm câu này.'),
+    r&&r.g?h('div',{class:'fb'},essayResult(r.g,q)):h('details',{},h('summary',{},'Xem định hướng đáp án'),h('div',{class:'hint'},q.m)),
+    r&&r.hist&&r.hist.length?h('details',{},h('summary',{},'Các lần làm trước ('+r.hist.length+')'),r.hist.slice().reverse().map(x=>h('div',{class:'hint',style:'white-space:pre-wrap'},h('b',{},x.s+'/100'+(x.t?' · '+fmt(x.t):'')+': '),x.a))):null))})}
+function tNotes(w){w.append(h('div',{class:'ttl'},h('i',{},'🗒'),'Ghi chú của '+WHO()));const N=T.notes||{},ks=Object.keys(N).map(Number).filter(i=>D.secs[i]&&String(N[i]||'').trim()).sort((a,b)=>a-b);
+  if(!ks.length){w.append(h('p',{class:'mut'},'Chưa có ghi chú nào.'));return}
+  ks.forEach(i=>{const s=D.secs[i];w.append(h('div',{class:'hint'},h('div',{class:'mut'},'Bước '+(i+1)+' · '+lvn(s)+(s.pa?' · '+s.pa:'')),h('b',{},s.t),h('div',{style:'white-space:pre-wrap;margin-top:6px'},N[i]),h('div',{class:'row',style:'margin-top:8px'},btn('Xem trong bài',()=>{SEC=i;T.cur=i;TAB='study';rc()},'g'))))})}
 
 init();
 </script></body></html>
