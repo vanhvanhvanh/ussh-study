@@ -179,6 +179,27 @@ details summary{cursor:pointer;color:var(--ac);font-weight:500}
 .cb{display:inline-grid;place-items:center}.cb .ic2{width:20px;height:20px;vertical-align:0}
 .cb.big{background:radial-gradient(circle at 35% 30%,var(--ac),var(--ac2));color:#f7e4a6;border:0;box-shadow:0 0 0 2px var(--cd),0 0 0 3.5px #c9a24a,0 5px 12px #6e0f1555}
 .cb.big .ic2{width:18px;height:18px}
+
+/* Nội dung ôn tập: định dạng, bảng, hình, mục lục phân cấp */
+.p,.li,.hd{white-space:pre-wrap;overflow-wrap:anywhere}
+.h4{font-size:14.5px}.h5{font-size:14px;font-style:italic}.h6{font-size:13px;font-style:italic}
+.li.o{list-style:none;display:block}.li.o::before{content:attr(data-n);font-weight:600;margin-right:.45em;color:var(--ac)}
+.rd a{color:var(--ac);text-decoration:underline}.rd sup,.rd sub{font-size:.75em;line-height:0}
+.tbw{overflow-x:auto;margin:6px 0 12px;border:1px solid var(--ln);border-radius:10px;background:var(--cd)}
+.tbl{border-collapse:collapse;width:100%;font-size:13px}
+.tbl td,.tbl th{border:1px solid var(--ln);padding:6px 9px;vertical-align:top;text-align:left;white-space:pre-wrap;min-width:70px}
+.tbl th{background:var(--sf);color:var(--ink);font-weight:700}
+.rd{min-width:0;max-width:100%}.fg{margin:8px 0 12px;text-align:center;max-width:100%;overflow:hidden}.fg img{display:inline-block;max-width:100%!important;width:auto;height:auto;border-radius:8px;border:1px solid var(--ln);background:#fff}
+.toc{position:relative;max-height:min(56vh,520px);overflow:auto;border:1px solid var(--ln);border-top:0;border-radius:0 0 14px 14px;padding:8px 6px;background:var(--cd)}
+.toc .tr,.toc .tg{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:5px 8px;cursor:pointer;color:var(--tx);font-size:12.5px;line-height:1.4}
+.toc .tr:hover,.toc .tg:hover{background:var(--sf)}
+.toc .tn2{flex:none;font-size:10px;letter-spacing:.5px;color:var(--ac);min-width:26px}
+.toc .tx2{min-width:0;overflow-wrap:anywhere}
+.toc .tr.cur{background:var(--sf);box-shadow:inset 3px 0 0 var(--ac);font-weight:700;color:var(--ink)}
+.toc .tg{color:var(--ink);font-weight:600}.toc .tg .tx2::before{content:"▸ ";opacity:.6}
+.toc .d0{font-weight:700;color:var(--ink);font-size:13px;margin-top:4px}
+.toc .d1{padding-left:22px}.toc .d2{padding-left:36px}.toc .d3{padding-left:50px}.toc .d4{padding-left:64px}
+.rn{width:100%;margin:6px 0 12px}.mut2{font-size:12px;opacity:.75}
 </style></head><body>
 <div id="app"><p class="mut" style="padding:20px">Đang tải…</p></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -372,7 +393,7 @@ async function openDoc(id){CUR=id;D=await G(`spaces/${VIEW}/docs/${id}`);if(D){c
 function sv(){if(VIEW!==ME)return;clearTimeout(svT);svT=setTimeout(()=>S(`spaces/${ME}/st/${CUR}`,T),500)}
 function render(){const a=$('#app');a.textContent='';if(!ME)return login();
  a.append(h('div',{class:'frame'},h('span',{class:'sx',style:'left:22px;top:46px'},'✦'),h('span',{class:'sx',style:'right:26px;top:30%'},'✦'),h('span',{class:'sx',style:'left:40%;bottom:12px'},'✧'),h('div',{class:'top'},h('div',{class:'brand'},'♪ VƯỢT VŨ MÔN USSH'),cloudBadge(),btn('🌓',()=>{const r=document.documentElement;r.dataset.theme=(r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches))?'light':'dark'},'g'),btn('Đăng xuất',async()=>{P[ME].on=false;P[ME].off=Date.now();await sp();login()},'g')),
- h('div',{class:'grid'},h('div',{class:'col'},profCard(),memCard(),docCard()),colC(),h('div',{class:'col'},pomo(),notesCard(),trk()))))}
+ h('div',{class:'grid'},h('div',{class:'col'},profCard(),memCard(),docCard()),colC(),h('div',{class:'col'},pomo(),notesCard(),trk()))));tocFix()}
 function getApiCfg(){try{return JSON.parse(localStorage.getItem('ussh_ai_cfg')||'{}')}catch(e){return{}}}
 function setApiCfg(o){try{localStorage.setItem('ussh_ai_cfg',JSON.stringify(o))}catch(e){}}
 function profCard(){const p=P[VIEW],own=VIEW===ME,c=h('div',{class:'card'},sh(I('user'),own?'My space':'Viewing',own?'Không gian của tôi':'Đang xem'),h('div',{class:'row'},avEl(p),h('div',{},h('b',{},p.n),h('br'),stEl(p))));
@@ -389,7 +410,7 @@ function nameDlg(f){const base=f.name.replace(/\.(docx|pdf)$/i,''),inp=h('input'
  o=h('div',{class:'ov'},h('div',{class:'card'},h('div',{class:'ttl'},h('i',{},'📖'),'Đặt tên tài liệu'),h('p',{class:'mut2',style:'margin:0 0 8px'},'Tệp: '+f.name+' · '+(f.size/1024<1024?Math.round(f.size/1024)+' KB':(f.size/1048576).toFixed(1)+' MB')),inp,h('div',{class:'row',style:'margin-top:12px;justify-content:flex-end'},btn('Hủy',()=>o.remove(),'g'),btn('Tải lên',go))));
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')o.remove()});document.body.append(o);inp.focus();inp.select()}
 function docCard(){const own=VIEW===ME,p=P[VIEW],c=h('div',{class:'card'},sh(I('lib'),'Library','Kho tài liệu',String(p.docs.length).padStart(2,'0')+' tracks'));
- const l=h('div',{class:'scr'});p.docs.forEach(d=>l.append(h('div',{class:'row',style:'justify-content:space-between;padding:4px 0'},h('a',{href:'#',style:'color:var(--ink);flex:1',onclick:e=>{e.preventDefault();openDoc(d.id)}},(d.id===CUR?'▶ ':'')+d.n),own&&h('button',{class:'btn g',title:'Xóa tài liệu',onclick:()=>ask('Xóa tài liệu “'+d.n+'” cùng toàn bộ tiến độ?',async()=>{{const dd=await G(`spaces/${ME}/docs/${d.id}`);await Promise.all(((dd&&dd.im)||[]).map(k=>X(`spaces/${ME}/im/${k}`)))}await X(`spaces/${ME}/docs/${d.id}`);await X(`spaces/${ME}/st/${d.id}`);await X(`spaces/${ME}/qs/${d.id}`);p.docs=p.docs.filter(x=>x.id!==d.id);await sp();await view(ME)})},'🗑'))));
+ const l=h('div',{class:'scr'});p.docs.forEach(d=>l.append(h('div',{class:'row',style:'justify-content:space-between;padding:4px 0'},h('a',{href:'#',style:'color:var(--ink);flex:1',onclick:e=>{e.preventDefault();openDoc(d.id)}},(d.id===CUR?'▶ ':'')+d.n),own&&h('button',{class:'btn g',title:'Xóa tài liệu',onclick:()=>ask('Xóa tài liệu “'+d.n+'” cùng toàn bộ tiến độ?',async()=>{{const dd=await G(`spaces/${ME}/docs/${d.id}`);await Promise.all(((dd&&dd.im)||[]).map(k=>Promise.all([X(`spaces/${ME}/docs/${k}`),X(`spaces/${ME}/im/${k}`)])))}await X(`spaces/${ME}/docs/${d.id}`);await X(`spaces/${ME}/st/${d.id}`);await X(`spaces/${ME}/qs/${d.id}`);p.docs=p.docs.filter(x=>x.id!==d.id);await sp();await view(ME)})},'🗑'))));
  if(!p.docs.length)l.append(h('p',{class:'mut'},'Chưa có tài liệu.'));c.append(l);
  if(own){const fi=h('input',{type:'file',accept:'.docx,.pdf',style:'display:none',onchange:()=>{const f=fi.files[0];fi.value='';if(f)nameDlg(f)}});c.append(fi,h('div',{style:'margin-top:8px'},btn('⬆ Tải lên Word / PDF',()=>fi.click())),h('p',{class:'mut'},BUSY))}return c}
 function qLevelOf(q){const m=String((q&&q.q)||'').match(/^\[(Thông hiểu|Phân tích|Vận dụng|So sánh)\]/i);return m?m[1].toLowerCase():''}
@@ -411,7 +432,7 @@ function heroEl(){const n=D.secs.length,own=VIEW===ME,go=i=>()=>{SEC=(i+n)%n;T.c
    h('div',{class:'prg'},h('span',{},pad(SEC+1)),h('div',{class:'bar'},h('b',{style:'width:'+(SEC+1)/n*100+'%'})),h('span',{},pad(n))),
    own&&h('div',{class:'ctl'},cb(I('prev'),go(SEC-1),'','Bài trước'),cb(PM.run?'⏸':'▶',()=>PM.tog&&PM.tog(),' big',PM.run?'Tạm dừng':'Bắt đầu'),cb(I('next'),go(SEC+1),'','Bài sau')))),
  h('div',{class:'mut',style:'margin:6px 0 10px'},own?(PM.run?'Đang tập trung…':'Chạm ▶ để bắt đầu đồng hồ tập trung'):'Chế độ chỉ xem'))}
-const rc=()=>{const sx=window.scrollX,sy=window.scrollY,ctr=$('#ctr');if(ctr)ctr.replaceWith(colC());rt();window.scrollTo(sx,sy);requestAnimationFrame(()=>window.scrollTo(sx,sy))},rt=()=>{const nn=$('#nts');if(nn&&nn.dataset.k!==nKey())nn.replaceWith(notesCard());const t=$('#trk');if(t){const st=t.scrollTop,n=trk();t.replaceWith(n);n.scrollTop=st}};
+const rc=()=>{const sx=window.scrollX,sy=window.scrollY,ctr=$('#ctr');if(ctr)ctr.replaceWith(colC());rt();window.scrollTo(sx,sy);requestAnimationFrame(()=>window.scrollTo(sx,sy))},rt=()=>{const nn=$('#nts');if(nn&&nn.dataset.k!==nKey())nn.replaceWith(notesCard());const t=$('#trk');if(t){const o=t.querySelector('.toc'),st=o?o.scrollTop:0,n=trk();t.replaceWith(n);tocFix(st)}};
 function tocFix(st){const nt=$('#trk .toc');if(!nt)return;if(st!=null)nt.scrollTop=st;const cu=nt.querySelector('.cur');if(cu&&(cu.offsetTop<nt.scrollTop||cu.offsetTop+cu.offsetHeight>nt.scrollTop+nt.clientHeight))nt.scrollTop=Math.max(0,cu.offsetTop-nt.clientHeight/3)}
 function trk(){const c=h('div',{class:'card',id:'trk'}),pad=i=>String(i+1).padStart(3,'0');if(!D)return c.append(sh(I('disc'),'Complete tracklist','Mục lục')),c;
  const n=D.secs.length,Q=D.mcq||[],tc=h('div',{class:'toc'}),path=[],go=i=>()=>{SEC=i;T.cur=i;TAB=VIEW===ME?'study':'prog';sv();rc()};
@@ -440,9 +461,12 @@ function mk(e,t,hs,bi,f){const r=[];hs.forEach(x=>{if(!x||!x.t)return;let i=-1;
    e.append(nd)};
   let s0=0;for(let j=1;j<=n;j++){if(j===n||key(j)!==key(s0)){seg(s0,j);s0=j}}}
 function imgEl(x){x=x||{};const fg=h('figure',{class:'fg'});
-  if(x.k){const img=h('img',{alt:x.alt||'',loading:'lazy'});fg.append(img);
-   const set=d=>{if(d)img.src=d;else fg.replaceChildren(h('div',{class:'mut'},'[Không tải được hình ảnh]'))};
-   if(IMGC[x.k]!=null)set(IMGC[x.k]);else G(`spaces/${VIEW}/im/${x.k}`).then(r=>{IMGC[x.k]=(r&&r.d)||'';set(IMGC[x.k])})}
+  if(x.k){const img=h('img',{alt:x.alt||''});fg.append(img);
+   const fail=()=>{fg.replaceChildren(h('div',{class:'mut'},'[Không tải được hình ảnh] ',btn('Thử lại',()=>{fg.replaceChildren(h('div',{class:'mut'},'Đang tải hình…'));load()},'g')))};
+   const set=d=>{if(!d)return fail();img.onerror=fail;img.src=d;fg.replaceChildren(img)};
+   const load=async()=>{if(IMGC[x.k]){set(IMGC[x.k]);return}let r=null;for(const pt of [`spaces/${VIEW}/docs/${x.k}`,`spaces/${VIEW}/im/${x.k}`]){for(let t=0;t<2&&!(r&&r.d);t++)r=await G(pt);if(r&&r.d)break}
+    if(r&&r.d){IMGC[x.k]=r.d;set(r.d)}else fail()};
+   if(IMGC[x.k])img.src=IMGC[x.k];else{fg.replaceChildren(h('div',{class:'mut'},'Đang tải hình…'));load()}}
   else fg.append(h('div',{class:'mut'},x.m||'[Hình ảnh]'));return fg}
 function tblEl(x,s,bi){const w=h('div',{class:'tbw'}),tb=h('table',{class:'tbl'}),hs=T.hl.filter(y=>y.s===s);
   ((x&&x.r)||[]).forEach((row,ri)=>{const tr=h('tr');row.forEach((c,ci)=>{const k=bi+'_'+ri+'_'+ci,td=h(c.h?'th':'td',{colspan:c.cs>1?c.cs:null,rowspan:c.rs>1?c.rs:null,'data-b':1,'data-bi':k});mk(td,c.t||'',hs,k,c.f);tr.append(td)});tb.append(tr)});
@@ -648,7 +672,7 @@ function shrink(src){return new Promise(res=>{if(!IMGOK.test(src))return res(nul
   let d=go(1000,.78);if(d.length>380000)d=go(760,.6);fin(d.length<450000?d:null)}catch(e){fin(src.length<300000?src:null)}};im.src=src})}
 async function packImgs(secs,id,keys){let n=0,bad=0;const jobs=[];
  secs.forEach(s=>s.b.forEach(b=>{if(b[0]!=='i'||!b[4]||!b[4].src)return;const x=b[4];if(n>=60){b[4]={m:'[Hình ảnh không được lưu: tài liệu có quá nhiều hình]'};bad++;return}const k=id+'_'+(++n);
-  jobs.push((async()=>{const d=await shrink(x.src);if(!d){b[4]={m:'[Hình ảnh quá nặng hoặc không đọc được nên không lưu]'};bad++;return}IMGC[k]=d;await S(`spaces/${ME}/im/${k}`,{d});keys.push(k);b[4]={k,alt:x.alt||''}})())}));
+  jobs.push((async()=>{const d=await shrink(x.src);if(!d){b[4]={m:'[Hình ảnh quá nặng hoặc không đọc được nên không lưu]'};bad++;return}IMGC[k]=d;await S(`spaces/${ME}/docs/${k}`,{d});keys.push(k);b[4]={k,alt:x.alt||''}})())}));
  await Promise.all(jobs);return bad?' ('+bad+' hình ảnh không lưu được)':''}
 async function imp(f,nm){if(!f)return;BUSY='Đang đọc '+f.name+'…';render();try{const buf=await f.arrayBuffer();let bl;if(/\.docx$/i.test(f.name)){await ld('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js');bl=fromHtml((await mammoth.convertToHtml({arrayBuffer:buf},{styleMap:MAMSTYLE})).value)}else if(/\.pdf$/i.test(f.name))bl=await fromPdf(buf);else throw new Error('Chỉ hỗ trợ .docx và .pdf');
   const secs=toSecs(bl),id='d'+Date.now(),IMK=[];if(secs.length){BUSY='Đang xử lý hình ảnh…';render()}const imn=await packImgs(secs,id,IMK);if(!secs.length)throw new Error('Không đọc được chữ trong tệp (PDF scan chưa được hỗ trợ).');let note='',tot=0,keep=0;const enc=new TextEncoder();for(;keep<secs.length;keep++){const n=enc.encode(JSON.stringify(secs[keep])).length+1;if(tot+n>800000&&keep>0)break;tot+=n}if(keep<secs.length){secs.length=keep;note=' (tài liệu quá dài: chỉ giữ '+keep+' mục đầu — phần sau sẽ KHÔNG có trong đề)'}
